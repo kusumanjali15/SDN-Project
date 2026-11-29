@@ -156,12 +156,12 @@
         "detected": 2,
         "median_t_detect_s": 1.21,
         "max_t_detect_s": 1.257,
-        "sessions_with_false_isolation": 1
+        "sessions_with_false_isolation": 0
       },
       "_total": {
         "sessions": 40,
-        "sessions_with_false_isolation": 1,
-        "false_isolated_hosts": 1
+        "sessions_with_false_isolation": 0,
+        "false_isolated_hosts": 0
       }
     },
     "session_ae_and_rf": {
@@ -366,7 +366,7 @@
         "sessions": 5,
         "with_attack_flows": 4,
         "detected": 3,
-        "median_t_detect_s": 1.256,
+        "median_t_detect_s": 1.257,
         "max_t_detect_s": 1.288,
         "sessions_with_false_isolation": 0
       },
@@ -651,8 +651,8 @@
           "sessions": 1,
           "with_attack_flows": 1,
           "detected": 1,
-          "median_t_detect_s": 1.256,
-          "max_t_detect_s": 1.256,
+          "median_t_detect_s": 1.257,
+          "max_t_detect_s": 1.257,
           "sessions_with_false_isolation": 0
         },
         "syn_flood / syn_500pps": {
@@ -682,7 +682,7 @@
       "flow_recall": 0.9619,
       "flow_fpr": 0.0196,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -700,7 +700,7 @@
       "flow_recall": 0.9917,
       "flow_fpr": 0.1485,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 27,
+      "sessions_with_false_isolation": 18,
       "n_sessions": 67
     },
     {
@@ -713,7 +713,7 @@
       "flow_recall": 0.9732,
       "flow_fpr": 0.0611,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -749,7 +749,7 @@
       "flow_recall": 0.9834,
       "flow_fpr": 0.0548,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -762,7 +762,7 @@
       "flow_recall": 0.9917,
       "flow_fpr": 0.1485,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 27,
+      "sessions_with_false_isolation": 18,
       "n_sessions": 67
     },
     {
@@ -775,7 +775,7 @@
       "flow_recall": 0.9691,
       "flow_fpr": 0.1144,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 15,
+      "sessions_with_false_isolation": 8,
       "n_sessions": 67
     },
     {
@@ -788,7 +788,7 @@
       "flow_recall": 0.9342,
       "flow_fpr": 0.02,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -801,7 +801,7 @@
       "flow_recall": 0.9683,
       "flow_fpr": 0.0232,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -827,7 +827,7 @@
       "flow_recall": 0.8139,
       "flow_fpr": 0.0092,
       "attack_sessions_detected": "21/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -841,7 +841,7 @@
       "flow_recall": 0.9955,
       "flow_fpr": 0.0444,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -854,7 +854,7 @@
       "flow_recall": 0.9877,
       "flow_fpr": 0.0532,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -867,7 +867,7 @@
       "flow_recall": 0.9663,
       "flow_fpr": 0.0184,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -880,7 +880,7 @@
       "flow_recall": 0.9406,
       "flow_fpr": 0.0215,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -893,7 +893,7 @@
       "flow_recall": 0.9719,
       "flow_fpr": 0.0439,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -919,7 +919,7 @@
       "flow_recall": 0.9729,
       "flow_fpr": 0.1016,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 8,
+      "sessions_with_false_isolation": 4,
       "n_sessions": 67
     },
     {
@@ -933,7 +933,7 @@
       "flow_recall": 0.9429,
       "flow_fpr": 0.026,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -947,7 +947,7 @@
       "flow_recall": 0.9648,
       "flow_fpr": 0.0321,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -987,7 +987,7 @@
       "flow_recall": 0.9721,
       "flow_fpr": 0.0439,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1000,7 +1000,7 @@
       "flow_recall": 0.0826,
       "flow_fpr": 0.1083,
       "attack_sessions_detected": "7/27",
-      "sessions_with_false_isolation": 11,
+      "sessions_with_false_isolation": 6,
       "n_sessions": 67
     },
     {
@@ -1014,7 +1014,7 @@
       "flow_recall": 0.9663,
       "flow_fpr": 0.0396,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1028,7 +1028,7 @@
       "flow_recall": 0.9796,
       "flow_fpr": 0.1389,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 17,
+      "sessions_with_false_isolation": 9,
       "n_sessions": 67
     },
     {
@@ -1041,7 +1041,7 @@
       "flow_recall": 0.9448,
       "flow_fpr": 0.0185,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1054,7 +1054,7 @@
       "flow_recall": 0.899,
       "flow_fpr": 0.0176,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1068,7 +1068,7 @@
       "flow_recall": 0.9687,
       "flow_fpr": 0.0204,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1082,7 +1082,7 @@
       "flow_recall": 0.9702,
       "flow_fpr": 0.0309,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1110,7 +1110,7 @@
       "flow_recall": 0.9691,
       "flow_fpr": 0.0214,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1124,7 +1124,7 @@
       "flow_recall": 0.9723,
       "flow_fpr": 0.0443,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1138,7 +1138,7 @@
       "flow_recall": 0.9691,
       "flow_fpr": 0.0235,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1151,7 +1151,7 @@
       "flow_recall": 0.9235,
       "flow_fpr": 0.0388,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1165,7 +1165,7 @@
       "flow_recall": 0.9717,
       "flow_fpr": 0.0256,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1179,7 +1179,7 @@
       "flow_recall": 0.9636,
       "flow_fpr": 0.0206,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1207,7 +1207,7 @@
       "flow_recall": 0.9685,
       "flow_fpr": 0.0231,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1235,7 +1235,7 @@
       "flow_recall": 0.9759,
       "flow_fpr": 0.0351,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1263,7 +1263,7 @@
       "flow_recall": 0.9702,
       "flow_fpr": 0.0296,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1277,7 +1277,7 @@
       "flow_recall": 0.9713,
       "flow_fpr": 0.0235,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1291,7 +1291,7 @@
       "flow_recall": 0.9697,
       "flow_fpr": 0.0247,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1305,7 +1305,7 @@
       "flow_recall": 0.9729,
       "flow_fpr": 0.0214,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1319,7 +1319,7 @@
       "flow_recall": 0.9744,
       "flow_fpr": 0.0436,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1375,7 +1375,7 @@
       "flow_recall": 0.9713,
       "flow_fpr": 0.0359,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 6,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1389,7 +1389,7 @@
       "flow_recall": 0.9729,
       "flow_fpr": 0.0344,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1431,7 +1431,7 @@
       "flow_recall": 0.9721,
       "flow_fpr": 0.0231,
       "attack_sessions_detected": "27/27",
-      "sessions_with_false_isolation": 5,
+      "sessions_with_false_isolation": 0,
       "n_sessions": 67
     },
     {
@@ -1507,7 +1507,7 @@
         "detected": 0,
         "median_t_detect_s": null,
         "max_t_detect_s": null,
-        "sessions_with_false_isolation": 6
+        "sessions_with_false_isolation": 5
       },
       "icmp_flood / icmp_500pps": {
         "sessions": 8,
@@ -1515,7 +1515,7 @@
         "detected": 0,
         "median_t_detect_s": null,
         "max_t_detect_s": null,
-        "sessions_with_false_isolation": 7
+        "sessions_with_false_isolation": 6
       },
       "port_scan / scan_T2_top100": {
         "sessions": 5,
@@ -1531,15 +1531,15 @@
         "detected": 1,
         "median_t_detect_s": 1.25,
         "max_t_detect_s": 1.25,
-        "sessions_with_false_isolation": 1
+        "sessions_with_false_isolation": 0
       },
       "port_scan / scan_T4_1024": {
         "sessions": 7,
         "with_attack_flows": 7,
         "detected": 7,
         "median_t_detect_s": 1.25,
-        "max_t_detect_s": 2.405,
-        "sessions_with_false_isolation": 6
+        "max_t_detect_s": 2.406,
+        "sessions_with_false_isolation": 5
       },
       "port_scan / scan_T4_top100": {
         "sessions": 7,
@@ -1555,7 +1555,7 @@
         "detected": 6,
         "median_t_detect_s": 1.286,
         "max_t_detect_s": 1.296,
-        "sessions_with_false_isolation": 5
+        "sessions_with_false_isolation": 3
       },
       "syn_flood / syn_2000pps": {
         "sessions": 7,
@@ -1563,14 +1563,14 @@
         "detected": 6,
         "median_t_detect_s": 1.16,
         "max_t_detect_s": 1.288,
-        "sessions_with_false_isolation": 7
+        "sessions_with_false_isolation": 6
       },
       "syn_flood / syn_20pps": {
         "sessions": 8,
         "with_attack_flows": 8,
         "detected": 8,
         "median_t_detect_s": 1.335,
-        "max_t_detect_s": 2.124,
+        "max_t_detect_s": 2.383,
         "sessions_with_false_isolation": 7
       },
       "syn_flood / syn_500pps": {
@@ -1579,12 +1579,12 @@
         "detected": 7,
         "median_t_detect_s": 1.266,
         "max_t_detect_s": 1.284,
-        "sessions_with_false_isolation": 6
+        "sessions_with_false_isolation": 5
       },
       "_total": {
         "sessions": 107,
-        "sessions_with_false_isolation": 91,
-        "false_isolated_hosts": 303
+        "sessions_with_false_isolation": 83,
+        "false_isolated_hosts": 234
       }
     }
   }

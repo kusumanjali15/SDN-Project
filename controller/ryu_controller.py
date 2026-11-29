@@ -88,7 +88,8 @@ class SimpleSwitch13(app_manager.RyuApp):
         # Flow-level ML (paper Section IV): random forest on sensor flows
         self.flow_rf = None
         self.flow_persistence = PersistenceTracker(settings.PERSISTENCE_R, settings.PERSISTENCE_WINDOW)
-        self.flow_stats = {'flows': 0, 'positives': 0, 'triggers': 0}
+        self.flow_stats = {'flows': 0, 'positives': 0, 'triggers': 0, 'suppressed': 0}
+        self.flow_last_pos = {}               # (src, dst) -> starts of recent positive flows
         self._init_flow_ml()
         
         # Load configurations (Suricata port is retried later if the
@@ -424,8 +425,20 @@ class SimpleSwitch13(app_manager.RyuApp):
                             if pa >= self.ml_block_threshold),
                            key=lambda x: x[0]["start_ts"])
         for r, pa in positives:
-            src = r["src_ip"]
+            src, dst = r["src_ip"], r.get("dst_ip")
             if src in self.blocks:
+                continue
+            # Reply-direction suppression: a flow V->A does not count against V if A
+            # has at least as many positives towards V in the window (V's SYN-ACK
+            # backscatter to a flood) or A is blocked towards V (V's requests to A
+            # go unanswered and retransmit).
+            st, win = r["start_ts"], self.flow_persistence.window
+            fwd = [t for t in self.flow_last_pos.get((src, dst), []) if st - t <= win] + [st]
+            self.flow_last_pos[(src, dst)] = fwd
+            rev = [t for t in self.flow_last_pos.get((dst, src), []) if st - t <= win]
+            blk = self.blocks.get(dst)
+            if len(rev) >= len(fwd) or (blk is not None and blk.dst_ip in (None, src)):
+                self.flow_stats['suppressed'] += 1
                 continue
             self.flow_stats['positives'] += 1
             persistent = self.flow_persistence.record(src, now=r["start_ts"])
@@ -675,6 +688,7 @@ class SimpleSwitch13(app_manager.RyuApp):
                                                          settings.PERSISTENCE_WINDOW)
                 self.flow_persistence = PersistenceTracker(settings.PERSISTENCE_R,
                                                            settings.PERSISTENCE_WINDOW)
+                self.flow_last_pos.clear()
                 self.event_log.log('reset')
                 self.logger.info("✅ Command executed successfully: RESET")
 

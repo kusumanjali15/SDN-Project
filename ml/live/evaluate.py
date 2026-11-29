@@ -53,31 +53,53 @@ def X(df):
 
 
 def session_level(df, pos):
-    """Replay the persistence rule per session; one row per session."""
+    """Replay the controller's decision rule per session; one row per session.
+
+    Positives are processed in the order the sensor emits them. A positive flow
+    V->A is not counted against V when A produced at least as many positives
+    towards V within the window, or A is blocked towards V (reply-direction suppression:
+    the victim's SYN-ACK backscatter and its unanswered requests to a blocked
+    attacker must not make the victim look like the attacker). For runs recorded
+    with signature enforcement on, the attacker->victim block is taken to exist
+    from the attack start.
+    """
     df = df.assign(pos=pos)
     rows = []
     for sid, s in df.groupby("session_id", sort=False):
         att = s["attacker_ip"].iloc[0] if isinstance(s["attacker_ip"].iloc[0], str) else None
         att_flows = s[s["is_att"]]
         a0 = float(att_flows["start_ts"].min()) if len(att_flows) else np.nan
-        trig = {}
-        for src, g in s[s["pos"]].sort_values("emit_ts").groupby("src_ip"):
-            starts = []
-            for st, em in zip(g["start_ts"].values, g["emit_ts"].values):
-                starts.append(st)
-                recent = [t for t in starts if st - t <= WINDOW and t <= st]
-                if len(recent) >= R_HITS:
-                    trig[src] = em
-                    break
+        enforced_run = str(s["run_dir"].iloc[0]).startswith("experiment")
+        victim = att_flows["dst_ip"].mode().iloc[0] if len(att_flows) else None
+        blocked = {}                        # src -> (dst, from_ts)
+        if enforced_run and att and victim and not np.isnan(a0):
+            blocked[att] = (victim, a0)
+        pair, hits, trig, suppressed = {}, {}, {}, 0
+        for r in s[s["pos"]].sort_values("emit_ts").itertuples():
+            src, dst, st, em = r.src_ip, r.dst_ip, r.start_ts, r.emit_ts
+            if src in trig:
+                continue
+            fwd = [t for t in pair.get((src, dst), []) if st - t <= WINDOW] + [st]
+            pair[(src, dst)] = fwd
+            rev = [t for t in pair.get((dst, src), []) if st - t <= WINDOW]
+            b = blocked.get(dst)
+            if len(rev) >= len(fwd) or (b and b[0] == src and st >= b[1]):
+                suppressed += 1
+                continue
+            q = [t for t in hits.get(src, []) if st - t <= WINDOW] + [st]
+            hits[src] = q
+            if len(q) >= R_HITS:
+                trig[src] = em
+                blocked[src] = (dst, st)
         false = sorted(h for h in trig if h != att)
-        variant = s["variant"].iloc[0]
         rows.append({"session_id": sid, "run_dir": s["run_dir"].iloc[0],
-                     "scenario": s["scenario"].iloc[0], "variant": variant,
+                     "scenario": s["scenario"].iloc[0], "variant": s["variant"].iloc[0],
                      "attack_flows": int(len(att_flows)),
                      "detected": (att in trig) if att and len(att_flows) else None,
                      "t_detect_s": (round(float(trig[att] - a0), 3)
                                     if att in trig and not np.isnan(a0) else None),
-                     "false_isolations": " ".join(false), "n_false": len(false)})
+                     "false_isolations": " ".join(false), "n_false": len(false),
+                     "suppressed_reverse": suppressed})
     return rows
 
 
