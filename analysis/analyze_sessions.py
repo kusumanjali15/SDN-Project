@@ -183,6 +183,8 @@ def analyze(run_dir, events_path):
         # attacker's own (benign) web server to the victim are not attack traffic
         attack_kind = {"icmp_flood": "icmp_echo_req", "syn_flood": "tcp_syn",
                        "port_scan": "tcp_syn", "slow_scan": "tcp_syn",
+                       "syn_flood_alt": "tcp_syn", "port_scan_alt": "tcp_syn",
+                       "slow_scan_alt": "tcp_syn",
                        "syn_lowrate": "tcp_syn"}.get(r["scenario"])
         att_ts, benign_before, benign_during = [], 0, 0
         if pcap.exists():

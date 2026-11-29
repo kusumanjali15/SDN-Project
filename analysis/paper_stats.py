@@ -26,8 +26,12 @@ def ci(xs, reps=5000, seed=7):
 
 def group(r):
     sc, v = r["scenario"], r.get("variant", "")
-    if sc == "slow_scan" or (sc == "port_scan" and "T2" in v):
-        return "slow scan (T2)"
+    if sc in ("slow_scan", "slow_scan_alt") or (sc == "port_scan" and "T2" in v):
+        return "slow scan (T2)" if sc != "slow_scan_alt" else "slow connect scan (alt)"
+    if sc == "syn_flood_alt":
+        return "SYN flood (alt tools)"
+    if sc == "port_scan_alt":
+        return "fast connect scan (alt)"
     return {"icmp_flood": "ICMP flood", "syn_flood": "SYN flood", "port_scan": "fast scan",
             "benign": "benign"}.get(sc, sc)
 
