@@ -52,7 +52,7 @@ def X(df):
     return fm.matrix(df.to_dict("records"))
 
 
-def session_level(df, pos):
+def session_level(df, pos, r_hits=None, window=None):
     """Replay the controller's decision rule per session; one row per session.
 
     Positives are processed in the order the sensor emits them. A positive flow
@@ -63,6 +63,7 @@ def session_level(df, pos):
     with signature enforcement on, the attacker->victim block is taken to exist
     from the attack start.
     """
+    R_HITS_, WINDOW_ = (r_hits or R_HITS), (window or WINDOW)
     df = df.assign(pos=pos)
     rows = []
     for sid, s in df.groupby("session_id", sort=False):
@@ -79,16 +80,16 @@ def session_level(df, pos):
             src, dst, st, em = r.src_ip, r.dst_ip, r.start_ts, r.emit_ts
             if src in trig:
                 continue
-            fwd = [t for t in pair.get((src, dst), []) if st - t <= WINDOW] + [st]
+            fwd = [t for t in pair.get((src, dst), []) if st - t <= WINDOW_] + [st]
             pair[(src, dst)] = fwd
-            rev = [t for t in pair.get((dst, src), []) if st - t <= WINDOW]
+            rev = [t for t in pair.get((dst, src), []) if st - t <= WINDOW_]
             b = blocked.get(dst)
             if len(rev) >= len(fwd) or (b and b[0] == src and st >= b[1]):
                 suppressed += 1
                 continue
-            q = [t for t in hits.get(src, []) if st - t <= WINDOW] + [st]
+            q = [t for t in hits.get(src, []) if st - t <= WINDOW_] + [st]
             hits[src] = q
-            if len(q) >= R_HITS:
+            if len(q) >= R_HITS_:
                 trig[src] = em
                 blocked[src] = (dst, st)
         false = sorted(h for h in trig if h != att)

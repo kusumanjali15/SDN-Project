@@ -104,6 +104,10 @@ BLOCK_SCOPE = os.environ.get("SDN_BLOCK_SCOPE", "scoped").strip().lower() or "sc
 BLOCK_HARD_TIMEOUT = _int("SDN_BLOCK_HARD_TIMEOUT", 120)     # seconds; 0 = never expire
 BLOCK_MAX_TIMEOUT = _int("SDN_BLOCK_MAX_TIMEOUT", 900)       # cap for repeat offenders
 BLOCK_REPEAT_MULTIPLIER = _float("SDN_BLOCK_REPEAT_MULTIPLIER", 2.0)
+# A switch that has not answered the barrier after BARRIER_TIMEOUT seconds gets the
+# rules again (up to BARRIER_RETRIES times); after that the block is reported partial.
+BARRIER_TIMEOUT = _float("SDN_BARRIER_TIMEOUT", 1.0)
+BARRIER_RETRIES = _int("SDN_BARRIER_RETRIES", 2)
 PERSISTENCE_R = _int("SDN_PERSISTENCE_R", 3)                 # ML positives needed ...
 PERSISTENCE_WINDOW = _float("SDN_PERSISTENCE_WINDOW", 10.0)  # ... within this many seconds
 ML_CONFIDENCE = _float("SDN_ML_CONFIDENCE", 0.60)            # RF confidence for a positive

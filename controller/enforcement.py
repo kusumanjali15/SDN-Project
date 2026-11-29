@@ -118,6 +118,8 @@ class BlockRecord:
     offence: int = 1
     acked_dpids: Set[int] = field(default_factory=set)
     sent_dpids: Set[int] = field(default_factory=set)
+    retries: Dict[int, int] = field(default_factory=dict)   # dpid -> FlowMod re-sends
+    verified: bool = False          # every switch has acknowledged the rules once
 
     def matches(self, src_ip: str, dst_ip: str, ip_proto: Optional[int]) -> bool:
         """Would this block drop a packet with these fields?"""

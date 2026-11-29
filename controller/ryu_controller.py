@@ -158,7 +158,39 @@ class SimpleSwitch13(app_manager.RyuApp):
         return False
 
     def _load_blocked_ips(self):
-        """Load blocked IPs from file"""
+        """Restore blocks after a controller restart.
+
+        From the JSON state when present: same scope, same expiry (blocks that
+        expired while the controller was down are dropped), same offence count.
+        Otherwise from the plain IP list (blanket, fresh lifetime)."""
+        state_file = self.blocked_ips_file + '.json'
+        if os.path.exists(state_file):
+            try:
+                with open(state_file) as f:
+                    state = json.load(f)
+                now = time.time()
+                for ip, n in state.get('offences', {}).items():
+                    self.offences[ip] = int(n)
+                restored = dropped = 0
+                for b in state.get('blocks', []):
+                    if b.get('expires_at') is not None and b['expires_at'] <= now:
+                        dropped += 1
+                        continue
+                    rec = BlockRecord(ip=b['ip'], cookie=make_cookie(b['ip']),
+                                      scope=b['scope'], dst_ip=b.get('dst_ip'),
+                                      ip_proto=b.get('ip_proto'), reason=b.get('reason', ''),
+                                      source='restored', created=now,
+                                      expires_at=b.get('expires_at'),
+                                      offence=int(b.get('offence', 1)))
+                    self.blocks[rec.ip] = rec
+                    self.blocked_ips.add(rec.ip)
+                    restored += 1
+                self.stats['ips_blocked'] = len(self.blocked_ips)
+                self.event_log.log('state_restored', restored=restored, expired_dropped=dropped)
+                self.logger.info("✓ Restored %d blocks (%d expired while down)", restored, dropped)
+                return
+            except Exception as e:
+                self.logger.error("Error loading block state: %s", e)
         try:
             if os.path.exists(self.blocked_ips_file):
                 with open(self.blocked_ips_file, 'r') as f:
@@ -928,8 +960,16 @@ class SimpleSwitch13(app_manager.RyuApp):
             return
         record.acked_dpids.add(dpid)
         if record.sent_dpids and record.acked_dpids >= record.sent_dpids:
+            if record.verified:
+                # a reconnected switch has the rules again
+                self.event_log.log('block_reconciled', src_ip=ip_address, dpid=dpid,
+                                   switches=len(record.acked_dpids),
+                                   remaining_s=record.remaining())
+                return
+            record.verified = True
             self.event_log.log('block_verified', src_ip=ip_address,
                             switches=len(record.acked_dpids),
+                            retries=sum(record.retries.values()),
                             decision_to_verified_ms=round((now - record.created) * 1000, 2))
             self.logger.info("  ✓ Block for %s confirmed by all %d switches (%.1f ms after decision)",
                              ip_address, len(record.acked_dpids), (now - record.created) * 1000)
@@ -1018,11 +1058,38 @@ class SimpleSwitch13(app_manager.RyuApp):
             return False
         return self._release_block(ip_address, stage='release', reason='manual')
 
+    def _check_barriers(self, now):
+        """Re-send rules to switches that have not acknowledged them; report partial blocks."""
+        for xid, (ip, dpid, sent_ts) in list(self.pending_barriers.items()):
+            if now - sent_ts < settings.BARRIER_TIMEOUT:
+                continue
+            self.pending_barriers.pop(xid, None)
+            record = self.blocks.get(ip)
+            if record is None or dpid in record.acked_dpids:
+                continue
+            tries = record.retries.get(dpid, 0)
+            datapath = self.datapaths.get(dpid)
+            self.event_log.log('barrier_timeout', src_ip=ip, dpid=dpid, attempt=tries + 1)
+            if datapath is not None and tries < settings.BARRIER_RETRIES:
+                record.retries[dpid] = tries + 1
+                self.logger.warning("⚠️ DPID=%s did not confirm block for %s - re-sending (%d/%d)",
+                                    dpid, ip, tries + 1, settings.BARRIER_RETRIES)
+                self._install_ip_block_rules(datapath, record)
+            else:
+                missing = sorted(record.sent_dpids - record.acked_dpids)
+                self.event_log.log('block_partial', src_ip=ip,
+                                   acked=len(record.acked_dpids), sent=len(record.sent_dpids),
+                                   missing_dpids=missing,
+                                   reason='disconnected' if datapath is None else 'no_barrier_reply')
+                self.logger.error("❌ Block for %s is PARTIAL: no confirmation from DPID(s) %s",
+                                  ip, missing)
+
     def _expiry_loop(self):
-        """Release blocks whose lifetime has ended (switch rules expire on their own too)."""
+        """Release blocks whose lifetime has ended; check unanswered barriers."""
         while True:
             try:
                 now = time.time()
+                self._check_barriers(now)
                 with self.state_lock:
                     expired = [ip for ip, r in self.blocks.items()
                                if r.expires_at is not None and r.expires_at <= now]
@@ -1030,7 +1097,7 @@ class SimpleSwitch13(app_manager.RyuApp):
                     self._release_block(ip, stage='expiry', reason='hard_timeout')
             except Exception as e:
                 self.logger.error("Error in expiry loop: %s", e)
-            time.sleep(1)
+            time.sleep(0.25)
 
     def unblock_ip(self, ip_address):
         """
@@ -1046,7 +1113,16 @@ class SimpleSwitch13(app_manager.RyuApp):
         return self._unblock_ip_all_switches(ip_address)
 
     def _save_blocked_ips(self):
-        """Save blocked IPs to file (one per line; read by unblock_ip.py --list)"""
+        """Save blocked IPs to file (one per line; read by unblock_ip.py --list)
+        and the full block state (scope, cookie, expiry, offence) as JSON for restarts."""
+        try:
+            state = [dict(ip=r.ip, scope=r.scope, dst_ip=r.dst_ip, ip_proto=r.ip_proto,
+                          reason=r.reason, source=r.source, expires_at=r.expires_at,
+                          offence=r.offence) for r in list(self.blocks.values())]
+            with open(self.blocked_ips_file + '.json', 'w') as f:
+                json.dump({'blocks': state, 'offences': dict(self.offences)}, f)
+        except Exception as e:
+            self.logger.error("Error saving block state: %s", e)
         try:
             with open(self.blocked_ips_file, 'w') as f:
                 f.write(f"# Blocked IPs - Updated: {datetime.now()}\n")
@@ -1117,6 +1193,13 @@ class SimpleSwitch13(app_manager.RyuApp):
             if datapath.id in self.datapaths:
                 self.logger.warning("Switch disconnected: DPID=%s", datapath.id)
                 del self.datapaths[datapath.id]
+                with self.state_lock:
+                    records = list(self.blocks.values())
+                for record in records:
+                    # its rules must be re-installed and re-acknowledged on reconnect
+                    record.acked_dpids.discard(datapath.id)
+                self.event_log.log('switch_disconnected', dpid=datapath.id,
+                                   active_blocks=len(records))
 
     def add_flow(self, datapath, priority, match, actions, buffer_id=None, idle_timeout=0, hard_timeout=0, log_flow=True):
         """Add a flow entry to switch"""
