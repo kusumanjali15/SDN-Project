@@ -1,0 +1,14 @@
+
+## Signature enforcement (live) (/tmp/an/experiment/sessions.csv)
+benign          sessions=10 with false isolation=0
+fast scan       detected 8/8 | t median 0.41 s (95% CI 0.22-0.46; range 0.04-0.52) | verified median 5.7 ms (max 10.6) | residual pkts total 0 | attack pkts at victim total 3572 | span median 0.02 s | sessions with false isolation 0
+slow scan (T2)  detected 0/2 | attack pkts at victim total 44 | span median 8.42 s | sessions with false isolation 0
+ICMP flood      detected 10/10 | t median 0.41 s (95% CI 0.25-1.01; range 0.07-1.22) | verified median 6.9 ms (max 9.3) | residual pkts total 2 | attack pkts at victim total 567 | span median 0.41 s | sessions with false isolation 0
+SYN flood       detected 10/10 | t median 0.69 s (95% CI 0.29-1.88; range 0.11-2.78) | verified median 8.2 ms (max 15.6) | residual pkts total 0 | attack pkts at victim total 859 | span median 0.69 s | sessions with false isolation 0
+
+## No enforcement (capture run) (/tmp/an/capture/sessions.csv)
+slow scan (T2)  detected 0/3 | attack pkts at victim total 60 | span median 6.47 s | sessions with false isolation 0
+benign          sessions=10 with false isolation=0
+fast scan       detected 7/7 | t median 0.41 s (95% CI 0.29-0.49; range 0.05-1.23) | attack pkts at victim total 5320 | span median 0.09 s | sessions with false isolation 0
+ICMP flood      detected 10/10 | t median 0.51 s (95% CI 0.21-1.17; range -0.34-1.25) | attack pkts at victim total 58586 | span median 23.57 s | sessions with false isolation 0
+SYN flood       detected 10/10 | t median 0.69 s (95% CI 0.49-2.48; range 0.21-4.02) | attack pkts at victim total 45947 | span median 21.27 s | sessions with false isolation 0
