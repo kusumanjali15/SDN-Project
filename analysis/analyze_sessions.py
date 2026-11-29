@@ -154,6 +154,15 @@ def analyze(run_dir, events_path):
         ver_att = first(evs, stage="block_verified", src_ip=attacker) if attacker else None
         rec["detected"] = dec_att is not None
         rec["detection_rule"] = (dec_att or {}).get("reason", "")
+        rec["detection_source"] = (dec_att or {}).get("source", "")
+        trig = first(evs, stage="ml_trigger", src_ip=attacker) if attacker else None
+        if trig:
+            # live ML timing breakdown: flow start -> sensor emitted it -> controller read it
+            rec["ml_trigger_flow_start"] = trig.get("flow_start")
+            rec["ml_emit_minus_start_s"] = (trig["flow_emit"] - trig["flow_start"]
+                                            if trig.get("flow_emit") else None)
+            rec["ml_read_minus_emit_s"] = (trig["read_ts"] - trig["flow_emit"]
+                                           if trig.get("flow_emit") else None)
         rec["t_alert_s"] = (alert_att["ts"] - a_start) if alert_att and a_start else None
         rec["t_decision_s"] = (dec_att["ts"] - a_start) if dec_att and a_start else None
         rec["enforced"] = bool(dec_att) and dec_att.get("enforced", True) is not False
@@ -173,7 +182,8 @@ def analyze(run_dir, events_path):
         # attack packets = what the attack tool sends; replies from the
         # attacker's own (benign) web server to the victim are not attack traffic
         attack_kind = {"icmp_flood": "icmp_echo_req", "syn_flood": "tcp_syn",
-                       "port_scan": "tcp_syn", "syn_lowrate": "tcp_syn"}.get(r["scenario"])
+                       "port_scan": "tcp_syn", "slow_scan": "tcp_syn",
+                       "syn_lowrate": "tcp_syn"}.get(r["scenario"])
         att_ts, benign_before, benign_during = [], 0, 0
         if pcap.exists():
             for ts, src, dst, proto, kind in read_pcap(pcap):

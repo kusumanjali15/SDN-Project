@@ -90,6 +90,10 @@ ATTACKS = {
         ("scan_T4_top100", "nmap -sS -Pn -T4 --top-ports 100 {victim}"),
         ("scan_T2_top100", "nmap -sS -Pn -T2 --top-ports 100 {victim}"),
     ],
+    # slow reconnaissance (nmap T2, ~0.4 s between probes): signatures miss it
+    "slow_scan": [
+        ("scan_T2_top100", "nmap -sS -Pn -T2 --top-ports 100 {victim}"),
+    ],
     "syn_lowrate": [
         ("syn_10pps", "hping3 -S -p {port} -i u100000 -q {victim}"),
         ("syn_5pps", "hping3 -S -p {port} -i u200000 -q {victim}"),
@@ -391,7 +395,12 @@ def main():
         sys.exit("experiment mode needs --policy signature|ml|hybrid")
     if args.mode == "capture":
         args.policy = "capture"
-    scenarios = [s.strip() for s in args.scenarios.split(",") if s.strip()]
+    # "name" uses --sessions; "name:N" runs N sessions of that scenario
+    counts = {}
+    for item in (x.strip() for x in args.scenarios.split(",") if x.strip()):
+        name, _, n = item.partition(":")
+        counts[name] = int(n) if n else args.sessions
+    scenarios = list(counts)
     bad = [s for s in scenarios if s not in SCENARIOS]
     if bad:
         sys.exit(f"Unknown scenario(s): {bad}. Choose from {SCENARIOS}")
@@ -413,12 +422,12 @@ def main():
     settings.ensure_dirs()
     events = EventLogger(settings.EVENTS_FILE, settings.CURRENT_RUN_FILE, default_policy=args.policy)
 
-    plan = [(s, i) for s in scenarios for i in range(1, args.sessions + 1)]
+    plan = [(s, i) for s in scenarios for i in range(1, counts[s] + 1)]
     rng.shuffle(plan)  # interleave scenarios so drift over time doesn't bias one class
     est = len(plan) * (args.duration + args.gap + 4) / 60
     manifest = {
         "mode": args.mode, "policy": args.policy, "scenarios": scenarios,
-        "sessions_per_scenario": args.sessions, "duration_s": args.duration,
+        "sessions_per_scenario": counts, "duration_s": args.duration,
         "attack_start_s": args.attack_start, "attack_length_s": args.attack_length,
         "seed": seed, "started": datetime.now().isoformat(), "attacks": ATTACKS,
         "n_hosts": len(ALL_HOSTS), "tag": args.tag,

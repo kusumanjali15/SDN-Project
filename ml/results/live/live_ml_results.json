@@ -1,0 +1,1591 @@
+{
+  "rule": {
+    "confidence": 0.6,
+    "r": 3,
+    "window_s": 10.0
+  },
+  "train_counts": {
+    "flood": 45947,
+    "scan": 5380,
+    "benign": 2577
+  },
+  "heldout_counts": {
+    "benign": 9495,
+    "scan": 3616,
+    "flood": 1689
+  },
+  "train_sessions": 40,
+  "heldout_sessions": 67,
+  "A_in_domain_cv": {
+    "flow_rf": {
+      "precision": 0.9984,
+      "recall": 0.9981,
+      "f1": 0.9982,
+      "benign_fpr": 0.0322,
+      "tp": 51230,
+      "fp": 83,
+      "fn": 97,
+      "tn": 2494,
+      "recall_flood": 0.998,
+      "recall_scan": 0.9987
+    },
+    "flow_ae": {
+      "precision": 0.4026,
+      "recall": 0.0006,
+      "f1": 0.0012,
+      "benign_fpr": 0.0179,
+      "tp": 31,
+      "fp": 46,
+      "fn": 51296,
+      "tn": 2531,
+      "recall_flood": 0.0007,
+      "recall_scan": 0.0
+    },
+    "flow_ae_and_rf": {
+      "precision": 0.5769,
+      "recall": 0.0003,
+      "f1": 0.0006,
+      "benign_fpr": 0.0043,
+      "tp": 15,
+      "fp": 11,
+      "fn": 51312,
+      "tn": 2566,
+      "recall_flood": 0.0003,
+      "recall_scan": 0.0
+    },
+    "session_rf": {
+      "benign / benign": {
+        "sessions": 10,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_100pps": {
+        "sessions": 1,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_2000pps": {
+        "sessions": 3,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_20pps": {
+        "sessions": 4,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_500pps": {
+        "sessions": 2,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "port_scan / scan_T2_top100": {
+        "sessions": 3,
+        "with_attack_flows": 3,
+        "detected": 3,
+        "median_t_detect_s": 2.412,
+        "max_t_detect_s": 2.431,
+        "sessions_with_false_isolation": 0
+      },
+      "port_scan / scan_T3_1024": {
+        "sessions": 1,
+        "with_attack_flows": 1,
+        "detected": 1,
+        "median_t_detect_s": 1.25,
+        "max_t_detect_s": 1.25,
+        "sessions_with_false_isolation": 0
+      },
+      "port_scan / scan_T4_1024": {
+        "sessions": 4,
+        "with_attack_flows": 4,
+        "detected": 4,
+        "median_t_detect_s": 1.25,
+        "max_t_detect_s": 1.294,
+        "sessions_with_false_isolation": 0
+      },
+      "port_scan / scan_T4_top100": {
+        "sessions": 2,
+        "with_attack_flows": 2,
+        "detected": 2,
+        "median_t_detect_s": 1.292,
+        "max_t_detect_s": 1.332,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_100pps": {
+        "sessions": 2,
+        "with_attack_flows": 2,
+        "detected": 2,
+        "median_t_detect_s": 1.28,
+        "max_t_detect_s": 1.284,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_2000pps": {
+        "sessions": 2,
+        "with_attack_flows": 2,
+        "detected": 2,
+        "median_t_detect_s": 1.044,
+        "max_t_detect_s": 1.081,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_20pps": {
+        "sessions": 4,
+        "with_attack_flows": 4,
+        "detected": 4,
+        "median_t_detect_s": 1.361,
+        "max_t_detect_s": 2.124,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_500pps": {
+        "sessions": 2,
+        "with_attack_flows": 2,
+        "detected": 2,
+        "median_t_detect_s": 1.21,
+        "max_t_detect_s": 1.257,
+        "sessions_with_false_isolation": 1
+      },
+      "_total": {
+        "sessions": 40,
+        "sessions_with_false_isolation": 1,
+        "false_isolated_hosts": 1
+      }
+    },
+    "session_ae_and_rf": {
+      "benign / benign": {
+        "sessions": 10,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_100pps": {
+        "sessions": 1,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_2000pps": {
+        "sessions": 3,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_20pps": {
+        "sessions": 4,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_500pps": {
+        "sessions": 2,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "port_scan / scan_T2_top100": {
+        "sessions": 3,
+        "with_attack_flows": 3,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "port_scan / scan_T3_1024": {
+        "sessions": 1,
+        "with_attack_flows": 1,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "port_scan / scan_T4_1024": {
+        "sessions": 4,
+        "with_attack_flows": 4,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "port_scan / scan_T4_top100": {
+        "sessions": 2,
+        "with_attack_flows": 2,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_100pps": {
+        "sessions": 2,
+        "with_attack_flows": 2,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_2000pps": {
+        "sessions": 2,
+        "with_attack_flows": 2,
+        "detected": 1,
+        "median_t_detect_s": 3.268,
+        "max_t_detect_s": 3.268,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_20pps": {
+        "sessions": 4,
+        "with_attack_flows": 4,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_500pps": {
+        "sessions": 2,
+        "with_attack_flows": 2,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 1
+      },
+      "_total": {
+        "sessions": 40,
+        "sessions_with_false_isolation": 1,
+        "false_isolated_hosts": 1
+      }
+    }
+  },
+  "B_heldout": {
+    "flow_rf": {
+      "precision": 0.9671,
+      "recall": 0.9352,
+      "f1": 0.9508,
+      "benign_fpr": 0.0178,
+      "tp": 4961,
+      "fp": 169,
+      "fn": 344,
+      "tn": 9326,
+      "recall_flood": 0.8437,
+      "recall_scan": 0.9779
+    },
+    "session_rf": {
+      "benign / benign": {
+        "sessions": 19,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_100pps": {
+        "sessions": 7,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_2000pps": {
+        "sessions": 3,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_20pps": {
+        "sessions": 3,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "icmp_flood / icmp_500pps": {
+        "sessions": 6,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 0
+      },
+      "port_scan / scan_T2_top100": {
+        "sessions": 2,
+        "with_attack_flows": 2,
+        "detected": 2,
+        "median_t_detect_s": 2.204,
+        "max_t_detect_s": 2.397,
+        "sessions_with_false_isolation": 0
+      },
+      "port_scan / scan_T4_1024": {
+        "sessions": 3,
+        "with_attack_flows": 3,
+        "detected": 3,
+        "median_t_detect_s": 1.217,
+        "max_t_detect_s": 1.267,
+        "sessions_with_false_isolation": 0
+      },
+      "port_scan / scan_T4_top100": {
+        "sessions": 5,
+        "with_attack_flows": 5,
+        "detected": 5,
+        "median_t_detect_s": 1.242,
+        "max_t_detect_s": 1.272,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_100pps": {
+        "sessions": 4,
+        "with_attack_flows": 4,
+        "detected": 4,
+        "median_t_detect_s": 1.28,
+        "max_t_detect_s": 1.288,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_2000pps": {
+        "sessions": 5,
+        "with_attack_flows": 4,
+        "detected": 3,
+        "median_t_detect_s": 1.256,
+        "max_t_detect_s": 1.288,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_20pps": {
+        "sessions": 4,
+        "with_attack_flows": 4,
+        "detected": 4,
+        "median_t_detect_s": 1.285,
+        "max_t_detect_s": 1.302,
+        "sessions_with_false_isolation": 0
+      },
+      "syn_flood / syn_500pps": {
+        "sessions": 6,
+        "with_attack_flows": 5,
+        "detected": 5,
+        "median_t_detect_s": 1.266,
+        "max_t_detect_s": 1.284,
+        "sessions_with_false_isolation": 0
+      },
+      "_total": {
+        "sessions": 67,
+        "sessions_with_false_isolation": 0,
+        "false_isolated_hosts": 0
+      }
+    },
+    "by_run": {
+      "experiment_20261124_024556": {
+        "benign / benign": {
+          "sessions": 10,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_100pps": {
+          "sessions": 4,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_2000pps": {
+          "sessions": 1,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_20pps": {
+          "sessions": 3,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_500pps": {
+          "sessions": 2,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "port_scan / scan_T2_top100": {
+          "sessions": 2,
+          "with_attack_flows": 2,
+          "detected": 2,
+          "median_t_detect_s": 2.204,
+          "max_t_detect_s": 2.397,
+          "sessions_with_false_isolation": 0
+        },
+        "port_scan / scan_T4_1024": {
+          "sessions": 3,
+          "with_attack_flows": 3,
+          "detected": 3,
+          "median_t_detect_s": 1.217,
+          "max_t_detect_s": 1.267,
+          "sessions_with_false_isolation": 0
+        },
+        "port_scan / scan_T4_top100": {
+          "sessions": 5,
+          "with_attack_flows": 5,
+          "detected": 5,
+          "median_t_detect_s": 1.242,
+          "max_t_detect_s": 1.272,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_100pps": {
+          "sessions": 3,
+          "with_attack_flows": 3,
+          "detected": 3,
+          "median_t_detect_s": 1.281,
+          "max_t_detect_s": 1.288,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_2000pps": {
+          "sessions": 2,
+          "with_attack_flows": 2,
+          "detected": 2,
+          "median_t_detect_s": 1.264,
+          "max_t_detect_s": 1.288,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_20pps": {
+          "sessions": 3,
+          "with_attack_flows": 3,
+          "detected": 3,
+          "median_t_detect_s": 1.291,
+          "max_t_detect_s": 1.302,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_500pps": {
+          "sessions": 2,
+          "with_attack_flows": 2,
+          "detected": 2,
+          "median_t_detect_s": 1.278,
+          "max_t_detect_s": 1.284,
+          "sessions_with_false_isolation": 0
+        },
+        "_total": {
+          "sessions": 40,
+          "sessions_with_false_isolation": 0,
+          "false_isolated_hosts": 0
+        }
+      },
+      "experiment_20261124_040535_hosts32": {
+        "benign / benign": {
+          "sessions": 3,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_100pps": {
+          "sessions": 1,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_2000pps": {
+          "sessions": 1,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_500pps": {
+          "sessions": 1,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_2000pps": {
+          "sessions": 1,
+          "with_attack_flows": 1,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_500pps": {
+          "sessions": 2,
+          "with_attack_flows": 1,
+          "detected": 1,
+          "median_t_detect_s": 1.266,
+          "max_t_detect_s": 1.266,
+          "sessions_with_false_isolation": 0
+        },
+        "_total": {
+          "sessions": 9,
+          "sessions_with_false_isolation": 0,
+          "false_isolated_hosts": 0
+        }
+      },
+      "experiment_20261124_041843_hosts64": {
+        "benign / benign": {
+          "sessions": 3,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_100pps": {
+          "sessions": 1,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_500pps": {
+          "sessions": 2,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_2000pps": {
+          "sessions": 1,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_20pps": {
+          "sessions": 1,
+          "with_attack_flows": 1,
+          "detected": 1,
+          "median_t_detect_s": 1.279,
+          "max_t_detect_s": 1.279,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_500pps": {
+          "sessions": 1,
+          "with_attack_flows": 1,
+          "detected": 1,
+          "median_t_detect_s": 1.079,
+          "max_t_detect_s": 1.079,
+          "sessions_with_false_isolation": 0
+        },
+        "_total": {
+          "sessions": 9,
+          "sessions_with_false_isolation": 0,
+          "false_isolated_hosts": 0
+        }
+      },
+      "experiment_20261124_043546_hosts8b": {
+        "benign / benign": {
+          "sessions": 3,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_100pps": {
+          "sessions": 1,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_2000pps": {
+          "sessions": 1,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "icmp_flood / icmp_500pps": {
+          "sessions": 1,
+          "with_attack_flows": 0,
+          "detected": 0,
+          "median_t_detect_s": null,
+          "max_t_detect_s": null,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_100pps": {
+          "sessions": 1,
+          "with_attack_flows": 1,
+          "detected": 1,
+          "median_t_detect_s": 1.268,
+          "max_t_detect_s": 1.268,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_2000pps": {
+          "sessions": 1,
+          "with_attack_flows": 1,
+          "detected": 1,
+          "median_t_detect_s": 1.256,
+          "max_t_detect_s": 1.256,
+          "sessions_with_false_isolation": 0
+        },
+        "syn_flood / syn_500pps": {
+          "sessions": 1,
+          "with_attack_flows": 1,
+          "detected": 1,
+          "median_t_detect_s": 1.266,
+          "max_t_detect_s": 1.266,
+          "sessions_with_false_isolation": 0
+        },
+        "_total": {
+          "sessions": 9,
+          "sessions_with_false_isolation": 0,
+          "false_isolated_hosts": 0
+        }
+      }
+    }
+  },
+  "C_learning_curve": [
+    {
+      "k": 1,
+      "rep": 0,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.9619,
+      "flow_fpr": 0.0196,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 1,
+      "rep": 1,
+      "skipped": "one class only"
+    },
+    {
+      "k": 1,
+      "rep": 2,
+      "classes": [
+        "benign",
+        "flood"
+      ],
+      "flow_recall": 0.9917,
+      "flow_fpr": 0.1485,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 27,
+      "n_sessions": 67
+    },
+    {
+      "k": 1,
+      "rep": 3,
+      "classes": [
+        "benign",
+        "flood"
+      ],
+      "flow_recall": 0.9732,
+      "flow_fpr": 0.0611,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 1,
+      "rep": 4,
+      "skipped": "one class only"
+    },
+    {
+      "k": 1,
+      "rep": 5,
+      "classes": [
+        "benign",
+        "flood"
+      ],
+      "flow_recall": 0.1312,
+      "flow_fpr": 0.0114,
+      "attack_sessions_detected": "22/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 1,
+      "rep": 6,
+      "skipped": "one class only"
+    },
+    {
+      "k": 1,
+      "rep": 7,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.9834,
+      "flow_fpr": 0.0548,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 1,
+      "rep": 8,
+      "classes": [
+        "benign",
+        "flood"
+      ],
+      "flow_recall": 0.9917,
+      "flow_fpr": 0.1485,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 27,
+      "n_sessions": 67
+    },
+    {
+      "k": 1,
+      "rep": 9,
+      "classes": [
+        "benign",
+        "flood"
+      ],
+      "flow_recall": 0.9691,
+      "flow_fpr": 0.1144,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 15,
+      "n_sessions": 67
+    },
+    {
+      "k": 2,
+      "rep": 0,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.9342,
+      "flow_fpr": 0.02,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 2,
+      "rep": 1,
+      "classes": [
+        "benign",
+        "flood"
+      ],
+      "flow_recall": 0.9683,
+      "flow_fpr": 0.0232,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 2,
+      "rep": 2,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.127,
+      "flow_fpr": 0.0092,
+      "attack_sessions_detected": "25/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 2,
+      "rep": 3,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.8139,
+      "flow_fpr": 0.0092,
+      "attack_sessions_detected": "21/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 2,
+      "rep": 4,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9955,
+      "flow_fpr": 0.0444,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 2,
+      "rep": 5,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.9877,
+      "flow_fpr": 0.0532,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 2,
+      "rep": 6,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.9663,
+      "flow_fpr": 0.0184,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 2,
+      "rep": 7,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.9406,
+      "flow_fpr": 0.0215,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 2,
+      "rep": 8,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.9719,
+      "flow_fpr": 0.0439,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 2,
+      "rep": 9,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.9327,
+      "flow_fpr": 0.0136,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 4,
+      "rep": 0,
+      "classes": [
+        "benign",
+        "flood"
+      ],
+      "flow_recall": 0.9729,
+      "flow_fpr": 0.1016,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 8,
+      "n_sessions": 67
+    },
+    {
+      "k": 4,
+      "rep": 1,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9429,
+      "flow_fpr": 0.026,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 4,
+      "rep": 2,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9648,
+      "flow_fpr": 0.0321,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 4,
+      "rep": 3,
+      "classes": [
+        "benign",
+        "flood"
+      ],
+      "flow_recall": 0.0464,
+      "flow_fpr": 0.0896,
+      "attack_sessions_detected": "5/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 4,
+      "rep": 4,
+      "classes": [
+        "benign",
+        "flood"
+      ],
+      "flow_recall": 0.1521,
+      "flow_fpr": 0.0279,
+      "attack_sessions_detected": "22/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 4,
+      "rep": 5,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9721,
+      "flow_fpr": 0.0439,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 4,
+      "rep": 6,
+      "classes": [
+        "benign",
+        "flood"
+      ],
+      "flow_recall": 0.0826,
+      "flow_fpr": 0.1083,
+      "attack_sessions_detected": "7/27",
+      "sessions_with_false_isolation": 11,
+      "n_sessions": 67
+    },
+    {
+      "k": 4,
+      "rep": 7,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9663,
+      "flow_fpr": 0.0396,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 4,
+      "rep": 8,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9796,
+      "flow_fpr": 0.1389,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 17,
+      "n_sessions": 67
+    },
+    {
+      "k": 4,
+      "rep": 9,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.9448,
+      "flow_fpr": 0.0185,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 8,
+      "rep": 0,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.899,
+      "flow_fpr": 0.0176,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 8,
+      "rep": 1,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9687,
+      "flow_fpr": 0.0204,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 8,
+      "rep": 2,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9702,
+      "flow_fpr": 0.0309,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 8,
+      "rep": 3,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9299,
+      "flow_fpr": 0.0259,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 8,
+      "rep": 4,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9691,
+      "flow_fpr": 0.0214,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 8,
+      "rep": 5,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9723,
+      "flow_fpr": 0.0443,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 8,
+      "rep": 6,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9691,
+      "flow_fpr": 0.0235,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 8,
+      "rep": 7,
+      "classes": [
+        "benign",
+        "scan"
+      ],
+      "flow_recall": 0.9235,
+      "flow_fpr": 0.0388,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 8,
+      "rep": 8,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9717,
+      "flow_fpr": 0.0256,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 8,
+      "rep": 9,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9636,
+      "flow_fpr": 0.0206,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 16,
+      "rep": 0,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.934,
+      "flow_fpr": 0.0173,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 16,
+      "rep": 1,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9685,
+      "flow_fpr": 0.0231,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 16,
+      "rep": 2,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9402,
+      "flow_fpr": 0.0174,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 16,
+      "rep": 3,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9759,
+      "flow_fpr": 0.0351,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 16,
+      "rep": 4,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9359,
+      "flow_fpr": 0.0271,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 16,
+      "rep": 5,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9702,
+      "flow_fpr": 0.0296,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 16,
+      "rep": 6,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9713,
+      "flow_fpr": 0.0235,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 16,
+      "rep": 7,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9697,
+      "flow_fpr": 0.0247,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 16,
+      "rep": 8,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9729,
+      "flow_fpr": 0.0214,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 16,
+      "rep": 9,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9744,
+      "flow_fpr": 0.0436,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 32,
+      "rep": 0,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.934,
+      "flow_fpr": 0.0189,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 32,
+      "rep": 1,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9365,
+      "flow_fpr": 0.0175,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 32,
+      "rep": 2,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.935,
+      "flow_fpr": 0.0178,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 32,
+      "rep": 3,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9713,
+      "flow_fpr": 0.0359,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 6,
+      "n_sessions": 67
+    },
+    {
+      "k": 32,
+      "rep": 4,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9729,
+      "flow_fpr": 0.0344,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 32,
+      "rep": 5,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.937,
+      "flow_fpr": 0.019,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 32,
+      "rep": 6,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9352,
+      "flow_fpr": 0.0178,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 32,
+      "rep": 7,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9721,
+      "flow_fpr": 0.0231,
+      "attack_sessions_detected": "27/27",
+      "sessions_with_false_isolation": 5,
+      "n_sessions": 67
+    },
+    {
+      "k": 32,
+      "rep": 8,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.935,
+      "flow_fpr": 0.0177,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    },
+    {
+      "k": 32,
+      "rep": 9,
+      "classes": [
+        "benign",
+        "flood",
+        "scan"
+      ],
+      "flow_recall": 0.9363,
+      "flow_fpr": 0.0175,
+      "attack_sessions_detected": "26/27",
+      "sessions_with_false_isolation": 0,
+      "n_sessions": 67
+    }
+  ],
+  "D_cross_dataset": {
+    "flow_rf": {
+      "precision": 0.8875,
+      "recall": 0.7931,
+      "f1": 0.8377,
+      "benign_fpr": 0.4714,
+      "tp": 44915,
+      "fp": 5691,
+      "fn": 11717,
+      "tn": 6381,
+      "recall_flood": 0.7609,
+      "recall_scan": 0.9637
+    },
+    "session_rf": {
+      "benign / benign": {
+        "sessions": 29,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 25
+      },
+      "icmp_flood / icmp_100pps": {
+        "sessions": 8,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 6
+      },
+      "icmp_flood / icmp_2000pps": {
+        "sessions": 6,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 5
+      },
+      "icmp_flood / icmp_20pps": {
+        "sessions": 7,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 6
+      },
+      "icmp_flood / icmp_500pps": {
+        "sessions": 8,
+        "with_attack_flows": 0,
+        "detected": 0,
+        "median_t_detect_s": null,
+        "max_t_detect_s": null,
+        "sessions_with_false_isolation": 7
+      },
+      "port_scan / scan_T2_top100": {
+        "sessions": 5,
+        "with_attack_flows": 5,
+        "detected": 5,
+        "median_t_detect_s": 2.816,
+        "max_t_detect_s": 5.28,
+        "sessions_with_false_isolation": 4
+      },
+      "port_scan / scan_T3_1024": {
+        "sessions": 1,
+        "with_attack_flows": 1,
+        "detected": 1,
+        "median_t_detect_s": 1.25,
+        "max_t_detect_s": 1.25,
+        "sessions_with_false_isolation": 1
+      },
+      "port_scan / scan_T4_1024": {
+        "sessions": 7,
+        "with_attack_flows": 7,
+        "detected": 7,
+        "median_t_detect_s": 1.25,
+        "max_t_detect_s": 2.405,
+        "sessions_with_false_isolation": 6
+      },
+      "port_scan / scan_T4_top100": {
+        "sessions": 7,
+        "with_attack_flows": 7,
+        "detected": 7,
+        "median_t_detect_s": 1.251,
+        "max_t_detect_s": 1.343,
+        "sessions_with_false_isolation": 6
+      },
+      "syn_flood / syn_100pps": {
+        "sessions": 6,
+        "with_attack_flows": 6,
+        "detected": 6,
+        "median_t_detect_s": 1.286,
+        "max_t_detect_s": 1.296,
+        "sessions_with_false_isolation": 5
+      },
+      "syn_flood / syn_2000pps": {
+        "sessions": 7,
+        "with_attack_flows": 6,
+        "detected": 6,
+        "median_t_detect_s": 1.16,
+        "max_t_detect_s": 1.288,
+        "sessions_with_false_isolation": 7
+      },
+      "syn_flood / syn_20pps": {
+        "sessions": 8,
+        "with_attack_flows": 8,
+        "detected": 8,
+        "median_t_detect_s": 1.335,
+        "max_t_detect_s": 2.124,
+        "sessions_with_false_isolation": 7
+      },
+      "syn_flood / syn_500pps": {
+        "sessions": 8,
+        "with_attack_flows": 7,
+        "detected": 7,
+        "median_t_detect_s": 1.266,
+        "max_t_detect_s": 1.284,
+        "sessions_with_false_isolation": 6
+      },
+      "_total": {
+        "sessions": 107,
+        "sessions_with_false_isolation": 91,
+        "false_isolated_hosts": 303
+      }
+    }
+  }
+}

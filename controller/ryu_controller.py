@@ -84,6 +84,12 @@ class SimpleSwitch13(app_manager.RyuApp):
                                   default_policy=self.policy_mode)
 
         self._init_ml()
+
+        # Flow-level ML (paper Section IV): random forest on sensor flows
+        self.flow_rf = None
+        self.flow_persistence = PersistenceTracker(settings.PERSISTENCE_R, settings.PERSISTENCE_WINDOW)
+        self.flow_stats = {'flows': 0, 'positives': 0, 'triggers': 0}
+        self._init_flow_ml()
         
         # Load configurations (Suricata port is retried later if the
         # topology has not written it yet)
@@ -98,6 +104,10 @@ class SimpleSwitch13(app_manager.RyuApp):
         # Start command monitoring thread (for unblock commands)
         self.command_thread = threading.Thread(target=self._monitor_commands, daemon=True)
         self.command_thread.start()
+
+        if self.flow_rf is not None:
+            self.flow_ml_thread = threading.Thread(target=self._flow_ml_loop, daemon=True)
+            self.flow_ml_thread.start()
 
         # Expire blocks whose lifetime has ended
         self.expiry_thread = threading.Thread(target=self._expiry_loop, daemon=True)
@@ -119,6 +129,8 @@ class SimpleSwitch13(app_manager.RyuApp):
         self.logger.info("  Live ML: %s | per-packet flow logs: %s",
                          "on" if settings.ML_LIVE else "OFF (evaluated offline)",
                          "on" if settings.VERBOSE_FLOWS else "off")
+        self.logger.info("  Flow ML: %s", f"on (reading {settings.FLOWS_FILE})" if self.flow_rf is not None
+                         else "off")
         self.logger.info("  Event log: %s", settings.EVENTS_FILE)
         self.logger.info("=" * 60)
 
@@ -305,10 +317,10 @@ class SimpleSwitch13(app_manager.RyuApp):
                 self.logger.warning("🔍 [ML] Anomaly detected: %s → %s (score: %.2f)",
                                src_ip, dst_ip, result.anomaly_score)
             
-            # ML positive = anomaly detector says anomalous AND random forest says
-            # attack with enough confidence (AND, not OR: fewer false blocks).
-            ml_positive = (result.is_anomaly and
-                           result.attack_type != 'normal' and
+            # ML positive = random forest says attack with enough confidence.
+            # (Requiring the anomaly detector as well cut recall to ~0 in the
+            # evaluation, so it is reported only, not used for decisions.)
+            ml_positive = (result.attack_type != 'normal' and
                            result.attack_confidence >= self.ml_block_threshold)
             if ml_positive:
                 persistent = self.ml_persistence.record(src_ip)
@@ -346,6 +358,101 @@ class SimpleSwitch13(app_manager.RyuApp):
             return False
 
     # 🧩 FIX 3: SANITIZE DATA FOR JSON
+    # ------------------------------------------------------------ flow-level ML
+    def _init_flow_ml(self):
+        """Load (or train once) the flow random forest used for ML decisions."""
+        if not settings.FLOW_ML:
+            return
+        data = settings.FLOW_TRAIN_DATA
+        if not os.path.exists(data):
+            self.logger.warning("Flow ML off: training data not found at %s "
+                                "(set SDN_FLOW_TRAIN_DATA)", data)
+            return
+        try:
+            from ml.live import flow_model
+            t0 = time.time()
+            self.flow_rf, cache, trained = flow_model.load_or_train(data, settings.FLOW_MODEL_CACHE)
+            self.flow_model = flow_model
+            self.logger.info("🤖 Flow RF %s in %.1fs (%s)", "trained" if trained else "loaded",
+                             time.time() - t0, cache)
+        except Exception as e:
+            self.logger.error("Flow ML off: could not load the model: %s", e)
+            self.flow_rf = None
+
+    def _flow_ml_loop(self):
+        """Tail the sensor's flow file and classify new flows every 0.2 s."""
+        path = str(settings.FLOWS_FILE)
+        pos, inode, buf = 0, None, b""
+        while True:
+            time.sleep(0.2)
+            try:
+                st = os.stat(path)
+            except FileNotFoundError:
+                pos, inode, buf = 0, None, b""
+                continue
+            if st.st_ino != inode or st.st_size < pos:     # new sensor start
+                pos, inode, buf = 0, st.st_ino, b""
+            if st.st_size == pos:
+                continue
+            try:
+                with open(path, "rb") as f:
+                    f.seek(pos)
+                    chunk = f.read(st.st_size - pos)
+                pos += len(chunk)
+                buf += chunk
+                *lines, buf = buf.split(b"\n")
+                recs = []
+                for line in lines:
+                    if line.strip():
+                        try:
+                            recs.append(json.loads(line))
+                        except ValueError:
+                            pass
+                if recs:
+                    self._classify_flows(recs)
+            except Exception as e:
+                self.logger.error("Flow ML error: %s", e)
+
+    def _classify_flows(self, recs):
+        read_ts = time.time()
+        recs = [r for r in recs if r.get("src_ip") and r.get("src_ip") not in self.blocks]
+        if not recs:
+            return
+        self.flow_stats['flows'] += len(recs)
+        p = self.flow_model.p_attack(self.flow_rf, self.flow_model.matrix(recs))
+        positives = sorted(((r, float(pa)) for r, pa in zip(recs, p)
+                            if pa >= self.ml_block_threshold),
+                           key=lambda x: x[0]["start_ts"])
+        for r, pa in positives:
+            src = r["src_ip"]
+            if src in self.blocks:
+                continue
+            self.flow_stats['positives'] += 1
+            persistent = self.flow_persistence.record(src, now=r["start_ts"])
+            hits = self.flow_persistence.count(src, now=r["start_ts"])
+            if hits <= self.flow_persistence.r:
+                self.event_log.log('ml_positive', src_ip=src, dst_ip=r.get("dst_ip"),
+                                   dst_port=r.get("dst_port"), ip_proto=r.get("protocol"),
+                                   p_attack=round(pa, 3), hits=hits,
+                                   flow_start=r["start_ts"], flow_emit=r.get("emit_ts"),
+                                   read_ts=read_ts)
+            if not persistent:
+                continue
+            self.flow_stats['triggers'] += 1
+            reason = (f"ML: flow RF P(attack)={pa:.2f}, {hits} positives "
+                      f"in {self.flow_persistence.window:.0f}s")
+            self.event_log.log('ml_trigger', src_ip=src, dst_ip=r.get("dst_ip"),
+                               ip_proto=r.get("protocol"), p_attack=round(pa, 3), hits=hits,
+                               flow_start=r["start_ts"], flow_emit=r.get("emit_ts"),
+                               read_ts=read_ts, policy=self._policy())
+            if self._policy() in ('ml', 'hybrid'):
+                self._block_ip_all_switches(src, reason, source='ml', dst_ip=r.get("dst_ip"),
+                                            ip_proto=r.get("protocol"))
+            else:
+                self.logger.info("ℹ️ Policy '%s': ML trigger for %s logged, not acted on",
+                                 self._policy(), src)
+            self.flow_persistence.reset(src)
+
     def _sanitize_for_json(self, data):
         """Convert data to JSON-serializable format"""
         clean = {}
@@ -531,7 +638,7 @@ class SimpleSwitch13(app_manager.RyuApp):
                         self.logger.info("Command file was reset")
                         last_position = 0
                 
-                time.sleep(1)  # Check every second
+                time.sleep(0.2)  # check 5x per second (ML decisions arrive here too)
                 
             except Exception as e:
                 self.logger.error("Error monitoring commands: %s", e)
@@ -566,6 +673,8 @@ class SimpleSwitch13(app_manager.RyuApp):
                 self.alert_history.clear()
                 self.ml_persistence = PersistenceTracker(settings.PERSISTENCE_R,
                                                          settings.PERSISTENCE_WINDOW)
+                self.flow_persistence = PersistenceTracker(settings.PERSISTENCE_R,
+                                                           settings.PERSISTENCE_WINDOW)
                 self.event_log.log('reset')
                 self.logger.info("✅ Command executed successfully: RESET")
 

@@ -1,4 +1,9 @@
 # CICFlowMeter needs Python >= 3.12, so it runs in its OWN virtual
-# environment, separate from the Ryu venv (Python 3.10). Install:
-#   python3.12 -m venv ~/venvs/cicflow && ~/venvs/cicflow/bin/pip install -r requirements-cicflow.lock
+# environment, separate from the Ryu venv (Python 3.10). Kali's python3 (3.13) works:
+#   python3 -m venv ~/venvs/cicflow && ~/venvs/cicflow/bin/pip install -r requirements-cicflow.lock
+# Used by analysis/extract_flows.py and the live sensor (ml/live/flow_sensor.py).
 cicflowmeter==0.5.0
+scapy==2.8.0
+numpy==2.5.5
+scipy==1.18.1
+requests==2.34.2
