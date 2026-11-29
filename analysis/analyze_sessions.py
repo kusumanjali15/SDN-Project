@@ -17,7 +17,9 @@ Outputs in <out> (default <run_dir>/analysis):
 No third-party packages needed: pcaps are read with a small built-in parser.
 
 Definitions (also used in the paper):
-  detection time     attack start -> controller decision for the attacker
+  detection time     first attack packet at the victim -> controller decision
+                     (attack tools may wait before sending: nmap spends ~13 s on
+                     reverse DNS in Mininet; tool_delay_s records that wait)
   verified time      decision -> all switches confirmed the rule (barrier)
   containment time   attack start -> last attack packet seen at the victim
                      (attack packets: ICMP echo requests / TCP SYN without ACK
@@ -186,6 +188,14 @@ def analyze(run_dir, events_path):
                     elif a_start <= ts <= (a_end or s_end):
                         benign_during += 1
         rec["attack_pkts_at_victim"] = len(att_ts)
+        # first attack packet at the victim: the real start of the attack (tools may
+        # wait before sending, e.g. nmap's ~13 s reverse-DNS timeout in Mininet)
+        if att_ts:
+            first_pkt = min(att_ts)
+            rec["tool_delay_s"] = first_pkt - a_start if a_start else None
+            if dec_att:
+                rec["t_decision_from_first_pkt_s"] = dec_att["ts"] - first_pkt
+            rec["attack_span_s"] = max(att_ts) - first_pkt
         if att_ts and a_start:
             rec["containment_s"] = max(att_ts) - a_start
             if dec_att:
@@ -211,24 +221,25 @@ def summarize(sessions, alerts_by_sig):
     attacks = [s for s in sessions if s["scenario"] != "benign"]
     benign = [s for s in sessions if s["scenario"] == "benign"]
 
-    L.append("## Detection (attack start -> controller decision)\n")
-    L.append("| Attack | Variant | Detected | Median (s) | P90 (s) | Rule (first decision) |")
-    L.append("| --- | --- | --- | --- | --- | --- |")
+    L.append("## Detection (first attack packet at victim -> controller decision)\n")
+    L.append("| Attack | Variant | Detected | Median (s) | P90 (s) | Attack span, median (s) | Rule (first decision) |")
+    L.append("| --- | --- | --- | --- | --- | --- | --- |")
     groups = defaultdict(list)
     for s in attacks:
         groups[(s["scenario"], s["variant"])].append(s)
     for (sc, va), ss in sorted(groups.items()):
         d = [s for s in ss if s["detected"]]
-        t = [s["t_decision_s"] for s in d]
+        t = [s.get("t_decision_from_first_pkt_s", s["t_decision_s"]) for s in d]
         rules = Counter(s["detection_rule"] for s in d).most_common(1)
+        span = med([s.get("attack_span_s") for s in ss])
         L.append(f"| {sc} | {va} | {len(d)}/{len(ss)} | {fnum(med(t))} | {fnum(pct(t, .9))} | "
-                 f"{rules[0][0] if rules else '-'} |")
+                 f"{fnum(span)} | {rules[0][0] if rules else '-'} |")
     for sc in sorted({s['scenario'] for s in attacks}):
         ss = [s for s in attacks if s["scenario"] == sc]
         d = [s for s in ss if s["detected"]]
+        t = [s.get("t_decision_from_first_pkt_s", s["t_decision_s"]) for s in d]
         L.append(f"| **{sc} (all)** | | **{len(d)}/{len(ss)}** | "
-                 f"**{fnum(med([s['t_decision_s'] for s in d]))}** | "
-                 f"**{fnum(pct([s['t_decision_s'] for s in d], .9))}** | |")
+                 f"**{fnum(med(t))}** | **{fnum(pct(t, .9))}** | | |")
     L.append("")
 
     if any(s["enforced"] for s in attacks):
