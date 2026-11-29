@@ -1,0 +1,299 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{SDN-Assisted Intrusion Detection and Automated\\ Mitigation in IoT Networks}
+
+\author{\IEEEauthorblockN{Kusumanjali Vegi\textsuperscript{\dag}, Shane Samuel Pradeep\textsuperscript{\dag}, Gangula Saikiran Reddy\textsuperscript{\dag}, Saad EL JAOUHARI\textsuperscript{\dag*}}
+\IEEEauthorblockA{\textsuperscript{\dag}Institut Sup\'erieur d'\'Electronique de Paris (ISEP), LISITE, Issy-les-Moulineaux, France\\
+\{firstname.lastname\}@eleve.isep.fr, \textsuperscript{*}saad.el-jaouhari@isep.fr}
+\thanks{The students Kusumanjali Vegi, Shane Samuel Pradeep, and Gangula Saikiran Reddy contributed equally to this work. Their order in the author list does not reflect differences in their contributions.}}
+
+\maketitle
+
+\begin{abstract}
+IoT devices are easily compromised and used for flooding and reconnaissance, while static policies and manual responses delay containment. Software-defined networking (SDN) can enforce a response on every switch, but only if the response is tied to trustworthy evidence, scoped to the offending traffic and reversible. This paper presents and evaluates an SDN-IoT pipeline that couples Suricata signatures and a flow-level random forest with Ryu-controlled enforcement on Open vSwitch in Mininet. Decisions require an approved signature or persistent classifier evidence (three positive flows within 10\,s) and are enforced as scoped drop rules with policy cookies, barrier-verified installation, finite lifetimes and explicit release. In 40 labelled sessions, signatures blocked every ICMP and SYN flood within a median of 0.41\,s and 0.69\,s of the first attack packet, with rules confirmed on all switches within 16\,ms, cutting attack packets at the victim by 98--99\% without isolating any benign host. Signatures missed every slow scan; the classifier, trained on labelled testbed traffic, blocked 26 of 27 attacks in 67 held-out sessions and all 22 attacks in a 30-session live run, including every slow scan, again without isolating a benign host. Trained on the public InSDN dataset instead, it isolated benign hosts in 83 of 107 sessions, so flow models must be trained on the deployment's own traffic. Rule confirmation grew linearly to 87\,ms for 200 emulated switches.
+\end{abstract}
+
+\begin{IEEEkeywords}
+IoT security, software-defined networking, intrusion detection, automated mitigation, Suricata, random forest.
+\end{IEEEkeywords}
+
+\section{Introduction}
+The heterogeneity of Internet of Things (IoT) devices complicates network security. Cameras, sensors, gateways, and automation systems expose different services and produce traffic with different rates and temporal structure. Protection based exclusively on endpoint software is difficult when devices have restricted processing capacity or limited update mechanisms. Network intrusion detection offers a complementary approach, but an alert becomes operationally useful only when an appropriate response reaches the relevant forwarding elements. IoT-specific detection and programmable mitigation have established foundations. SVELTE addresses intrusion detection in constrained IPv6 networks~\cite{raza2013svelte}, while OpenFlow-based anomaly mitigation demonstrates how measurements can trigger changes in forwarding behavior~\cite{giotis2014}. Learning-based methods such as N-BaIoT~\cite{meidan2018} and Kitsune~\cite{mirsky2018} further motivate behavioral analysis. Nevertheless, recognition, enforcement, and recovery remain distinct engineering problems. A detector may identify malicious behavior while the response targets an incorrect address, misses an alternate path, or unnecessarily disconnects legitimate services.
+
+Hybrid SDN defenses already combine learned representations and traffic classification~\cite{mhamdi2024}, and distributed programmable architectures have been proposed for SDN-enabled IoT networks~\cite{toony2024}. Consequently, the research problem is not whether detection and SDN can be combined, but whether an automated response can be fast, confined to the offending traffic, verifiable and reversible, while never isolating legitimate devices. These properties are rarely measured together: detection studies report flow accuracy, and mitigation studies report that a rule was installed. The objective here is effective containment subject to a false-isolation budget of zero and recoverable service disruption, measured end to end on labelled sessions.
+
+This paper makes four contributions. First, it specifies and releases an end-to-end IoT security pipeline in which signature evidence and flow-classifier evidence feed a single policy stage, and every stage (alert, positive, decision, rule installation, switch confirmation, release) is logged per run. Second, it defines an enforcement policy with approved-signature gating, a persistence rule for classifier evidence, reply-direction suppression, scoped and cookie-tagged rules with escalating finite lifetimes, barrier-verified installation and reconciliation. Third, it evaluates the pipeline on 40 labelled sessions, 67 held-out sessions and a 30-session live run, reporting detection, time to decision, rule confirmation, residual attack traffic and false isolation, and scaling to 64 hosts and 200 emulated switches. Fourth, it reports an ablation and a cross-dataset test showing that the autoencoder-AND-random-forest gate of prior work~\cite{mhamdi2024} fails on short attack flows, and that a classifier trained on InSDN~\cite{elsayed2020insdn} does not transfer to the testbed.
+
+The design targets ICMP flooding, TCP SYN flooding and port scanning, including slow scans that stay below signature thresholds. A smart-home gateway illustrates the response ambiguity: a burst of reconnecting sensors may resemble scanning, whereas a low-rate scan may remain below a fixed threshold.
+
+Section~II reviews related work. Section~III describes the architecture, workloads and threat model. Section~IV presents detection and response. Section~V reports the evaluation. Section~VI discusses limitations and concludes.
+
+\begin{table*}[t]
+\caption{Comparison of related detection and mitigation approaches}
+\label{tab:related}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.6cm}p{4.1cm}p{4.3cm}p{5.4cm}@{}}
+\toprule
+Method / reference & Detection evidence & Response mechanism & Evaluation setting / relevance\\
+\midrule
+SVELTE \cite{raza2013svelte}, 2013 & 6LoWPAN / RPL state; routing IDS & IoT routing-security functions & Constrained-network routing attacks; a different threat model.\\
+Giotis et al. \cite{giotis2014}, 2014 & sFlow and entropy anomalies & OpenFlow flow-table mitigation & Campus traffic; measurement and controller overhead.\\
+N-BaIoT \cite{meidan2018}, 2018 & Device behavior; deep autoencoders & Detection-focused contribution & Nine real IoT devices; botnet recognition.\\
+Kitsune \cite{mirsky2018}, 2018 & Online feature extraction; AE ensemble & Response outside core detector & Online anomaly detection; lightweight deployment.\\
+DAERF \cite{mhamdi2024}, 2024 & Deep autoencoder + random forest & Multilayer adaptive SDN defense & Native SDN detection and mitigation integration.\\
+MULTI-BLOCK \cite{toony2024}, 2024 & P4 measurements + ML pipeline & Distributed controller / P4 response & SDN-IoT; programmable data-plane requirements.\\
+Rao and Emerson \cite{rao2025}, 2025 & CondenseNet + OOA + CoAtNet & Controller-based attack mitigation & InSDN, BoT-IoT and IoT-23 are evaluation datasets.\\
+CATOR \cite{elsayed2026cator}, 2026 & Adaptive windows + ensemble scores & Cooperative multi-controller mitigation & P4-enabled SD-IoT; multi-vector DDoS scenarios.\\
+\textbf{This framework} & Suricata (approved SIDs) + flow RF with persistence; AE+RF gate as ablation & Scoped Ryu rules: cookies, barrier verification, finite lifetimes, release & 40 labelled + 67 held-out sessions + 30 live; InSDN cross-dataset; 8--64 hosts, 200 emulated switches.\\
+\bottomrule
+\multicolumn{4}{@{}l}{\scriptsize AE: autoencoder; RF: random forest; OOA: Osprey optimization algorithm.}
+\end{tabular}
+\end{table*}
+
+\section{State of the Art}
+\subsection{IoT-Oriented and Online Detection}
+SVELTE~\cite{raza2013svelte} addresses intrusion detection in constrained IPv6/6LoWPAN networks through routing-state analysis; its sinkhole and selective-forwarding threats differ from IP flooding and scanning. N-BaIoT~\cite{meidan2018} applies device-specific deep autoencoders to traffic from nine commercial IoT devices infected with Mirai and BASHLITE, and Kitsune~\cite{mirsky2018} uses an online ensemble of small autoencoders. Both motivate behavioral monitoring, but their contribution is attack recognition rather than the enforcement and recovery loop considered here.
+
+\subsection{SDN Detection and Mitigation Frameworks}
+Giotis et al.~\cite{giotis2014} combine sFlow monitoring, entropy-based detection and OpenFlow mitigation. Mhamdi and Isa~\cite{mhamdi2024} introduce a deep-autoencoder/random-forest detector (DAERF) within a multilayer SDN defense. MULTI-BLOCK~\cite{toony2024} adds P4-based measurements, machine learning and a distributed controller. Rao and Emerson~\cite{rao2025} combine CTGAN balancing, CondenseNet features, Osprey-based feature selection and CoAtNet classification with controller mitigation, and CATOR~\cite{elsayed2026cator} uses in-switch windows, confidence-adaptive ensembles and cooperative multi-controller response. These architectures require different learning and programmable-network capabilities from a compact Suricata/Ryu/OVS deployment.
+
+\subsection{Comparative Position}
+Table~\ref{tab:related} compares detection signals, mitigation actions and evaluation settings; accuracy values from different test protocols are not treated as comparable. The closest design is DAERF~\cite{mhamdi2024}, which gates mitigation on a deep autoencoder and a random forest. This work differs in three ways. First, its contribution is the response loop rather than the detector: scoped rules, verified installation, finite lifetimes, release and reconciliation, each measured. Second, it tests the autoencoder-and-forest gate on attack flows of two or three packets and finds that the autoencoder rejects almost all of them (recall below 0.1\%, Section~V-D), so the deployed component is a persistence-gated forest. Third, it evaluates decisions per session, counting isolated hosts rather than misclassified flows, and tests transfer from a public SDN dataset~\cite{elsayed2020insdn} to the deployment, a transfer test that, to our knowledge, the compared frameworks do not report.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+\caption{SDN-IoT pipeline. Traffic generation (the experiment driver, or the Node-RED dashboard for interactive tests) is outside the security pipeline. The core switch mirrors traffic to Suricata and to the flow sensor; the controller turns approved alerts and persistent classifier evidence into scoped, verified drop rules on every switch. Dotted paths are offline (model training) or logging.}
+\label{fig:arch}
+\end{figure*}
+
+\section{Architecture, Workloads and Threat Model}
+\subsection{Network and Observation Paths}
+Fig.~\ref{fig:arch} shows the data, evidence and control paths. Mininet~\cite{lantz2010} emulates $N$ IoT hosts on four access switches (s2--s5) attached to a core switch (s1), plus an inspection host; odd-numbered hosts belong to VLAN~1 (10.0.1.0/24) and even-numbered hosts to VLAN~2 (10.0.2.0/24). The default topology has eight hosts; Section~V-E scales it to 32 and 64. Open vSwitch forwards traffic and the controller installs a mirror rule on s1 only, so traffic between two hosts on the same access switch is not observed (quantified in Section~V-E). Suricata and the flow sensor read the same mirrored interface.
+
+\subsection{Workloads}
+Node-RED (Fig.~\ref{fig:nodered}) is an interactive front end: it groups lighting, television, air-conditioning, kitchen and camera activity, and exposes attack controls for demonstration. For repeatable measurement, an experiment driver replaces it. In each 60\,s session every host runs an HTTP server, and every non-attacking host polls a random peer in its VLAN every 2--6\,s (two thirds HTTP status requests, one third single pings), well below flood thresholds. In attack sessions one random host attacks another after 10--20\,s for 15--30\,s using hping3 (ICMP or SYN floods at 20--2,000 packets/s, SYN floods to ports 22, 80, 1883 or 8080) or nmap SYN scans (T4/T3 over 100 or 1,024 ports, or slow T2 scans). Each session records its ground truth (attacker, victim, attack window) and pcaps at the victim and on the mirror port.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig2_nodered.png}
+\caption{Node-RED implementation: device groups feed a home aggregator, network dispatcher and dashboard logic; ICMP and TCP SYN controls generate attack workloads for interactive tests.}
+\label{fig:nodered}
+\end{figure}
+
+\subsection{Threat Model and Controller Security}
+The attacker controls one or more IoT endpoints and can send arbitrary traffic, including arbitrary transport ports, but does not spoof source IP addresses (access switches could bind addresses to ports). The controller, switches, Suricata and the sensor are trusted, and the OpenFlow channel is assumed to run on an isolated management network. A compromised controller would give the attacker the whole network, so a deployment needs mutually authenticated TLS on the OpenFlow channel, a restricted controller API, and protection of the command interface and logs; the prototype runs on a local plaintext channel and does not implement these. Within this model, the main residual risks are evasion (attacks below both detectors) and misuse of automation to isolate benign hosts, which the policy limits through approved signatures, persistence, reply-direction suppression, finite lifetimes and explicit release.
+
+\section{Detection and Response}
+\subsection{Signature Evidence}
+Suricata inspects the mirrored traffic with custom rules for ICMP floods, SYN floods and scans. Only alerts whose rule identifier is on an allow-list of 13 approved rules may trigger a block; the others, including a brute-force rule that fired on benign polling, are logged only. Signature evidence $s(d,t)=1$ when an approved alert names source $d$.
+
+\subsection{Flow Features and Classifier}
+A flow sensor runs CICFlowMeter's flow logic on the mirror port and emits each TCP or UDP flow once it has been idle for 1\,s (or after 90\,s of activity), instead of CICFlowMeter's default 240\,s timeout. Each flow $f$ is described by 16 features: duration; forward and backward packet counts; flow, forward and backward packet rates; mean, standard deviation, maximum and minimum inter-arrival time; presence of SYN, ACK, RST, FIN and PSH flags; and protocol. Times are in microseconds, and counts, rates and times are transformed by $\log(1+x)$ so that the same definitions apply to InSDN~\cite{elsayed2020insdn}. A random forest~\cite{breiman2001} (200 trees, balanced class weights per bootstrap sample, minimum leaf size 2) classifies flows as benign, flood or scan. Training flows are produced by replaying recorded sessions through the sensor's own code and are labelled from the session schedule: a flow is an attack flow if it is initiated by the session's attacker within the attack window ($\pm 1$\,s), and benign otherwise. No IDS output is used for labels. A flow is a positive when
+\begin{equation}
+p(f) = 1 - P_{\mathrm{RF}}(\mathrm{benign}\mid \mathbf{x}_f) \geq \theta, \qquad \theta = 0.6.
+\end{equation}
+
+\subsection{Persistence and Reply-Direction Suppression}
+Single flows are weak evidence: a benign request to a host whose server is not yet listening looks like a probe. The controller therefore acts on a source $d$ only after $r$ positive flows from $d$ whose start times $t_f$ fall within a window $W$:
+\begin{equation}
+\begin{aligned}
+m(d,t) = \mathbb{1}\Big[\,\big|\{f :\ & \mathrm{src}(f){=}d,\ p(f){\geq}\theta,\ \neg\sigma(f),\\
+& t{-}W \le t_f \le t\}\big| \ge r\Big],
+\end{aligned}
+\end{equation}
+with $r=3$ and $W=10$\,s. The suppression term $\sigma(f)$ prevents a victim from being blamed for traffic the attack causes. A positive flow $f$ from $V$ to $A$ is suppressed if $A$ has at least as many positive flows towards $V$ within $W$ (the victim's SYN-ACK backscatter during a SYN flood), or if $A$ is already blocked towards $V$ (the victim's requests to the attacker's services then go unanswered and are retransmitted). Without this term, classifiers trained on 8--32 sessions isolated the victim in up to 6 of 67 held-out sessions for 19 of 30 random training sets; with it, in none. The decision combines both sources according to the policy mode:
+\begin{equation}
+e(d,t) = \begin{cases} s(d,t) & \text{signature}\\ m(d,t) & \text{ml}\\ s(d,t) \lor m(d,t) & \text{hybrid.}\end{cases}
+\end{equation}
+
+\subsection{Scoped Enforcement and Recovery}
+A decision against $d$ is enforced as a drop rule matching (src $=d$, dst $=$ victim, IP protocol) at priority 200 on every connected switch, so the attacker's other traffic continues; manual blocks are blanket. Each rule carries a policy cookie encoding a tag, a sequence number and the source address, so it can be found and removed by cookie mask. Rules have a hard timeout that doubles for each repeat offence $k$:
+\begin{equation}
+T_k = \min\left(T_0\, 2^{\,k-1},\ T_{\max}\right), \qquad T_0 = 120\,\mathrm{s},\ T_{\max} = 900\,\mathrm{s}.
+\end{equation}
+After the FlowMods the controller sends a barrier request to each switch; when every switch has answered, it logs the block as verified. Expiry, explicit release and switch reconnection are handled by removing or re-installing rules by cookie, so no stale rule survives a restart. Algorithm~1 summarizes the loop.
+
+\noindent\rule{\columnwidth}{0.4pt}\\
+\textbf{Algorithm 1.} Decision and rule management\\[-6pt]
+\noindent\rule{\columnwidth}{0.4pt}
+{\small
+\begin{enumerate}\setlength\itemsep{0pt}
+\item Read new approved alerts and new sensor flows.
+\item For each flow compute $p(f)$; skip it if $\sigma(f)$ holds or its source is already blocked.
+\item Update the source's persistence window; set $m(d,t)$ by (2).
+\item If $e(d,t)=1$ under the active policy, choose the scope (src, dst, protocol) and the lifetime $T_k$ by (4).
+\item Install the cookie-tagged rule on every switch, send barriers, and log \texttt{block\_verified} when all switches confirm.
+\item On expiry, release or reconnection, remove or restore rules by cookie and log the event.
+\end{enumerate}}
+\vspace{-4pt}\noindent\rule{\columnwidth}{0.4pt}
+
+\section{Evaluation}
+\subsection{Setup, Data and Metrics}
+All experiments run on one Kali Linux 2025.3 virtual machine with Mininet 2.3.0, Open vSwitch 3.6.0, Ryu 4.34 (OpenFlow 1.3), Suricata 8.0.2 and scikit-learn 1.7.2. Each run is a shuffled sequence of 60\,s sessions (Section~III-B), each started from a clean state (all rules released, persistence reset). Times are measured from the first attack packet seen at the victim, because attack tools may wait before sending (nmap spends about 13\,s on reverse DNS in Mininet). Per session we report \emph{detection} (a block decision against the attacker), \emph{time to decision} (first attack packet to decision), \emph{confirmation time} (decision to the last switch's barrier reply), \emph{residual packets} (attack packets reaching the victim after confirmation) and \emph{false isolation} (a decision against any host other than the attacker). Medians are given with bootstrap 95\% confidence intervals (5,000 resamples); counts are given as $k/n$ because samples are small.
+
+The \emph{capture run} (40 sessions: 10 benign, 10 ICMP flood, 10 SYN flood, 10 scan) was recorded with enforcement off, so every attack runs to completion; it trains and cross-validates the classifier. The \emph{held-out runs} were recorded on another day with signature enforcement on: a 40-session experiment and the 8-, 32- and 64-host sweeps, 67 sessions never used for training. The \emph{live run} (30 sessions) ran the classifier in the controller with the ML-only policy. InSDN~\cite{elsayed2020insdn} (343,889 flows; we use its TCP/UDP flows labelled Normal, DoS, DDoS or Probe: 60,306 benign, 54,054 flood and 98,098 scan flows) is the public dataset for the cross-dataset test.
+
+\subsection{Signature Path}
+Table~\ref{tab:sig} summarizes the 40-session experiment under the signature policy. Every flood was blocked within 1.22\,s (ICMP) and 2.78\,s (SYN) of its first packet, and all switches confirmed the rule within 15.6\,ms. No benign host was isolated in any of the 40 sessions, although 104 alerts from the unapproved brute-force rule fired on benign polling and were only logged. Fast scans were flagged within 0.52\,s, but a fast scan's 100--1,024 probes are sent within about 0.02\,s, so the scan completes before the rule exists; the block stops repeated scanning, not the first sweep. Neither slow T2 scan triggered any signature.
+
+\begin{table}[t]
+\caption{Signature policy, 40 sessions (time from first attack packet)}
+\label{tab:sig}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Attack & Blocked & \makecell{Decision, median\\(95\% CI)} & \makecell{Confirmation,\\median (max)} & Residual\\
+\midrule
+ICMP flood & 10/10 & 0.41\,s (0.25--1.01) & 6.9\,ms (9.3) & 2\\
+SYN flood & 10/10 & 0.69\,s (0.29--1.88) & 8.2\,ms (15.6) & 0\\
+Fast scan & 8/8 & 0.41\,s (0.22--0.46) & 5.7\,ms (10.6) & 0\\
+Slow scan (T2) & 0/2 & -- & -- & --\\
+\midrule
+\multicolumn{5}{@{}l}{Benign hosts isolated: 0 in 40 sessions (10 benign-only).}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Mitigation Effectiveness}
+Table~\ref{tab:mit} compares the attack traffic reaching victims in the capture run (no enforcement) and the signature experiment. Enforcement cut attack packets at the victim by 99.0\% for ICMP floods and 98.1\% for SYN floods, and limited each flood's exposure to the time to decision (median 0.41\,s and 0.69\,s instead of 23.6\,s and 21.3\,s). The two residual ICMP packets were in flight when the rule was confirmed. For scans the reduction is only 33\%, for the reason given above.
+
+\begin{table}[t]
+\caption{Attack packets at the victim, 10 sessions per row: total (median exposure)}
+\label{tab:mit}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Attack & No enforcement & Signature enforcement & Reduction\\
+\midrule
+ICMP flood & 58,586 (23.6\,s) & 567 (0.41\,s) & 99.0\%\\
+SYN flood & 45,947 (21.3\,s) & 859 (0.69\,s) & 98.1\%\\
+Scans (all) & 5,380 (0.85\,s) & 3,616 (0.03\,s) & 32.8\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Flow Classifier}
+Table~\ref{tab:ml} reports the classifier at flow level and, applying (1)--(3), at session level. The session level is what matters for enforcement: a few misclassified benign flows are harmless if they never reach $r=3$ within $W$.
+
+\begin{table}[t]
+\caption{Flow random forest (TCP/UDP attacks; ICMP floods are left to signatures)}
+\label{tab:ml}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Setting & \makecell{Flow F1 /\\benign FPR} & Blocked & \makecell{Decision,\\median} & \makecell{False\\isolation}\\
+\midrule
+\makecell[l]{In-domain, 5-fold\\by session} & 0.998 / 3.2\% & \makecell{20/20\\(3/3 slow)} & \makecell{1.26\,s\\(slow 2.41\,s)} & 0/40\\
+\makecell[l]{Held out (trained\\on capture run)} & 0.951 / 1.8\% & \makecell{26/27\\(2/2 slow)} & \makecell{1.27\,s\\(slow 2.20\,s)} & 0/67\\
+\makecell[l]{Live, ML policy\\(30 sessions)} & -- & \makecell{22/22\\(13/13 slow)} & \makecell{1.35\,s\\(slow 2.44\,s)} & 0/30\\
+\makecell[l]{Cross-dataset\\(trained on InSDN)} & 0.838 / 47.1\% & 47/47 & $\approx$1.3\,s & 83/107\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_detection_times.pdf}
+\caption{Time from the first attack packet to the block decision, per session, for the signature path (live) and the flow random forest (offline replay of the held-out runs, and live). Missed attacks are counted at the right.}
+\label{fig:times}
+\end{figure}
+
+The classifier detects what signatures miss: all 18 slow scans (3 in-domain and 2 held out offline, 13 live) were blocked 2.0--3.1\,s after their first probe, the time for three probes 0.4\,s apart plus the sensor's 1\,s idle timeout (Fig.~\ref{fig:times}). Its decision time is otherwise dominated by that timeout: 1.0--1.4\,s for floods and fast scans, against 0.4--0.7\,s for signatures, so signatures remain the faster path for volumetric attacks. In the live run the sensor emitted the triggering flow a median 1.14\,s after the flow started, the controller read it 0.09\,s later, and all switches confirmed the rule within 11.4\,ms (median 6.4\,ms); live medians are within 0.1\,s of the offline replay for floods and fast scans and within 0.25\,s for slow scans. The one held-out miss was a 2,000\,packets/s SYN flood at 32 hosts that the signature path had already blocked, leaving few attack flows. Fig.~\ref{fig:log} shows one live decision.
+
+\begin{figure}[t]
+\centering
+\scriptsize
+\begin{minipage}{\columnwidth}
+\begin{verbatim}
+03:54:58.7307 ml_trigger  src 10.0.2.4 dst 10.0.2.2
+              proto 6 P(attack)=0.98 hits 3
+03:54:58.7310 decision    scope scoped source ml
+              cookie 0xb10c00080a000204 timeout 120 s
+03:54:58.7330 flowmod_sent dpid 4,1,5,2,3 (5 switches)
+03:54:58.7382 block_verified switches 5, 7.36 ms
+\end{verbatim}
+\end{minipage}
+\caption{Event-log excerpt from a live slow-scan session: the attacker 10.0.2.4 is blocked only towards the victim 10.0.2.2 over TCP, and all five switches confirm the rule 7.4\,ms after the decision.}
+\label{fig:log}
+\end{figure}
+
+\emph{Ablation.} Gating on an autoencoder as well, as in DAERF~\cite{mhamdi2024}, fails on these attacks. An autoencoder (12-6-12, threshold at the 99th percentile of benign validation error) flagged 0.06\% of attack flows; combined with the forest by AND it flagged 0.03\%, and at session level it blocked 1 of 20 attacks while still isolating one benign host. SYN-flood and scan flows have two or three packets, which reconstruct as well as short benign flows.
+
+\emph{Cross-dataset.} Trained on InSDN, the same forest detects the attacks but flags 47\% of benign testbed flows and isolates benign hosts in 83 of 107 sessions. Recalibrating the autoencoder on benign testbed traffic did not help (recall 0). The classifier must therefore be trained on the deployment's own traffic.
+
+\emph{How much local data.} Fig.~\ref{fig:curve} trains on $k$ random capture sessions (10 repetitions) and tests on the 67 held-out sessions. From $k=8$ sessions (about 10 minutes of labelled traffic), every repetition blocked at least 26 of 27 attacks and isolated no benign host; with 1--4 sessions some training sets lacked a class and either missed attacks or isolated hosts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_learning_curve.pdf}
+\caption{Classifier trained on $k$ random capture sessions and tested on 67 held-out sessions (10 repetitions; line: median, band: min--max).}
+\label{fig:curve}
+\end{figure}
+
+\subsection{Scalability}
+Table~\ref{tab:scale} repeats the signature experiment with 8, 32 and 64 hosts. Time to decision and confirmation did not grow, and controller CPU stayed below 9\% on average. All misses at 32 and 64 hosts were attacks between hosts on the same access switch, which bypass the core mirror: a visibility limit of core-only mirroring, not of the controller.
+
+\begin{table}[t]
+\caption{Signature policy with growing host count (6 attack sessions each; time from attack start)}
+\label{tab:scale}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Hosts & Blocked & Decision & Confirmation & \makecell{Benign\\isolated} & \makecell{Controller CPU\\avg / max}\\
+\midrule
+8 & 6/6 & 0.39\,s & 4.1\,ms & 0 & 0.8\% / 13.0\%\\
+32 & 3/6 & 0.40\,s & 4.7\,ms & 0 & 4.1\% / 31.9\%\\
+64 & 4/6 & 0.51\,s & 3.8\,ms & 0 & 8.6\% / 20.0\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To probe larger networks, 5--200 emulated OpenFlow switches were connected to the controller and ten blocks were issued at each size (5, 25, 50, 100 and 200 switches). Median confirmation time grew linearly, from 4.4\,ms at 5 switches through 24.6\,ms at 50 to 87\,ms (max 104\,ms) at 200, about 0.43\,ms per switch, because each block sends one FlowMod and one barrier per switch. The controller handled about 8,000--9,000 packet-in messages per second in a separate stress test. The bottleneck for thousands of devices is the Python flow sensor, which processed about 1,500 packets/s on one core, while the classifier scored about 64,000 flows/s. At the benign profile used here (one small request every 2--6\,s), one sensor core covers on the order of hundreds of devices; larger deployments need a compiled flow exporter or switch telemetry (sFlow/IPFIX), sharded sensors and mirroring at the access layer.
+
+
+\section{Discussion, Limitations and Conclusion}
+\subsection{Discussion and Limitations}
+The two detectors are complementary rather than redundant. Signatures stop volumetric floods in under a second with no false isolation; the flow classifier is about 0.6\,s slower on floods because it waits for flows to end, but it is the only path that catches slow scans. The hybrid policy (3) therefore uses each where it is strong. Several limits bound these results. All traffic is emulated in Mininet on one host, with 8 to 64 hosts and 200 emulated switches; physical devices and switches may show different timing and loss. The evaluation uses 137 sessions with 18 slow scans, so percentages carry wide intervals, which is why counts are reported. It covers three attack families with one tool each; the classifier sees only TCP/UDP flows, so ICMP floods rely on signatures, and attacks inside legitimate application traffic are out of scope. Training and test sessions come from the same testbed and tools, so in-domain results are an upper bound; the cross-dataset result is the realistic warning that models do not transfer. Core-only mirroring misses traffic between hosts on one access switch, and the Python sensor handles flood-rate traffic only up to about 1,500 packets/s per core. An attacker who keeps below three positive flows per 10\,s evades the classifier, and the trusted-controller assumption of Section~III-C is not enforced by the prototype. Future work will extend the evaluation to CICIoT2023~\cite{neto2023ciciot} and ASEADOS-SDN-IoT~\cite{yasarathna2026} with session-disjoint splits, compare policies under matched false-isolation budgets, and move to physical devices to address the deployment gap noted by Sommer and Paxson~\cite{sommer2010}.
+
+\subsection{Conclusion}
+This work presented and measured an SDN-assisted pipeline that connects IoT workloads, signature and flow-based detection, and programmable enforcement. Approved signatures blocked every ICMP and SYN flood within a median of 0.41\,s and 0.69\,s, confirmed scoped rules on all switches within 16\,ms, removed 98--99\% of flood traffic at the victim and isolated no benign host. A persistence-gated random forest, trained on labelled local traffic, caught the slow scans that signatures missed, offline and live, again without isolating benign hosts, while the same model trained on a public dataset isolated benign hosts in most sessions, and an autoencoder gate removed almost all true detections. The principal lesson is that automated mitigation must be judged per host and per session, with its decisions verified on the switches and its models trained on the network they protect.
+
+\begin{thebibliography}{14}
+\bibitem{raza2013svelte} S. Raza, L. Wallgren, and T. Voigt, ``SVELTE: Real-time intrusion detection in the Internet of Things,'' \emph{Ad Hoc Networks}, vol. 11, no. 8, pp. 2661--2674, 2013, doi: 10.1016/j.adhoc.2013.04.014.
+\bibitem{giotis2014} K. Giotis, C. Argyropoulos, G. Androulidakis, D. Kalogeras, and V. Maglaris, ``Combining OpenFlow and sFlow for an effective and scalable anomaly detection and mitigation mechanism on SDN environments,'' \emph{Computer Networks}, vol. 62, pp. 122--136, 2014, doi: 10.1016/j.bjp.2013.10.014.
+\bibitem{meidan2018} Y. Meidan \emph{et al.}, ``N-BaIoT: Network-based detection of IoT botnet attacks using deep autoencoders,'' \emph{IEEE Pervasive Computing}, vol. 17, no. 3, pp. 12--22, 2018, doi: 10.1109/MPRV.2018.03367731.
+\bibitem{mirsky2018} Y. Mirsky, T. Doitshman, Y. Elovici, and A. Shabtai, ``Kitsune: An ensemble of autoencoders for online network intrusion detection,'' in \emph{Proc. Network and Distributed System Security Symp. (NDSS)}, 2018, doi: 10.14722/ndss.2018.23204.
+\bibitem{mhamdi2024} L. Mhamdi and M. M. Isa, ``Securing SDN: Hybrid autoencoder-random forest for intrusion detection and attack mitigation,'' \emph{Journal of Network and Computer Applications}, vol. 225, Art. no. 103868, 2024, doi: 10.1016/j.jnca.2024.103868.
+\bibitem{toony2024} A. A. Toony, F. H. Alqahtani, Y. Alginahi, and W. Said, ``MULTI-BLOCK: A novel ML-based intrusion detection framework for SDN-enabled IoT networks using new pyramidal structure,'' \emph{Internet of Things}, vol. 26, Art. no. 101231, 2024, doi: 10.1016/j.iot.2024.101231.
+\bibitem{rao2025} D. S. Rao and A. J. Emerson, ``An effective IDS using CondenseNet and CoAtNet based approach for SDN-IoT environment,'' \emph{Computers and Electrical Engineering}, vol. 123, Art. no. 110305, 2025, doi: 10.1016/j.compeleceng.2025.110305.
+\bibitem{elsayed2026cator} A. El-Sayed, A. Tolba, N. Alalwan, Y. M. Alginahi, and W. Said, ``CATOR: A confidence-adaptive dual-plane in-switch orchestrated resilience framework for multi-vector DDoS defense in software-defined IoT,'' \emph{Computers and Electrical Engineering}, vol. 130, Art. no. 110894, 2026, doi: 10.1016/j.compeleceng.2025.110894.
+\bibitem{lantz2010} B. Lantz, B. Heller, and N. McKeown, ``A network in a laptop: Rapid prototyping for software-defined networks,'' in \emph{Proc. 9th ACM SIGCOMM Workshop on Hot Topics in Networks (HotNets)}, 2010, Art. no. 19, pp. 1--6, doi: 10.1145/1868447.1868466.
+\bibitem{breiman2001} L. Breiman, ``Random forests,'' \emph{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001, doi: 10.1023/A:1010933404324.
+\bibitem{elsayed2020insdn} M. S. Elsayed, N.-A. Le-Khac, and A. D. Jurcut, ``InSDN: A novel SDN intrusion dataset,'' \emph{IEEE Access}, vol. 8, pp. 165263--165284, 2020, doi: 10.1109/ACCESS.2020.3022633.
+\bibitem{neto2023ciciot} E. C. P. Neto, S. Dadkhah, R. Ferreira, A. Zohourian, R. Lu, and A. A. Ghorbani, ``CICIoT2023: A real-time dataset and benchmark for large-scale attacks in IoT environment,'' \emph{Sensors}, vol. 23, no. 13, Art. no. 5941, 2023, doi: 10.3390/s23135941.
+\bibitem{yasarathna2026} T. L. Yasarathna and N.-A. Le-Khac, ``ASEADOS-SDN-IoT: A novel SDN-IoT network intrusion detection dataset and framework,'' \emph{Internet of Things}, vol. 36, Art. no. 101891, 2026, doi: 10.1016/j.iot.2026.101891.
+\bibitem{sommer2010} R. Sommer and V. Paxson, ``Outside the closed world: On using machine learning for network intrusion detection,'' in \emph{Proc. IEEE Symp. Security and Privacy}, 2010, pp. 305--316, doi: 10.1109/SP.2010.25.
+\end{thebibliography}
+
+\end{document}
