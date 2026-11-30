@@ -40,6 +40,7 @@ class Switch(threading.Thread):
         super().__init__(daemon=True)
         self.dpid, self.port = dpid, port
         self.flowmods = []          # (ts, command, cookie, hard_timeout, priority)
+        self.table = {}             # (cookie, priority, match) -> expiry time
         self.drop_barriers = False
         self.online = True          # False = stay disconnected
         self.stop = False
@@ -101,10 +102,24 @@ class Switch(threading.Thread):
                     elif typ == 20 and not self.drop_barriers:
                         self._send(21, b"", xid)
                     elif typ == 14:
-                        cookie, _, _, cmd, _, hard, prio = struct.unpack("!QQBBHHH", msg[8:32])
-                        self.flowmods.append((time.time(), OFPFC.get(cmd, cmd), cookie, hard, prio))
+                        cookie, mask, _, cmd, _, hard, prio = struct.unpack("!QQBBHHH", msg[8:32])
+                        now = time.time()
+                        self.flowmods.append((now, OFPFC.get(cmd, cmd), cookie, hard, prio))
+                        match = msg[48:]
+                        if cmd == 0:                       # add (same key replaces)
+                            self.table[(cookie, prio, match)] = now + hard if hard else None
+                        elif cmd in (3, 4):                # delete by cookie mask
+                            for k in [k for k in self.table if mask and (k[0] & mask) == (cookie & mask)]:
+                                del self.table[k]
         except OSError:
             return
+
+
+def live_entries(sw, ip):
+    """Entries for `ip` (by cookie) still in an emulated switch's table, after hard timeouts."""
+    now = time.time()
+    return sum(1 for (c, _, _), exp in sw.table.items()
+               if cookie_ip(c) == ip and (exp is None or exp > now))
 
 
 class Harness:
@@ -292,16 +307,144 @@ def t3_t5(out, n):
     return res
 
 
+def pct(xs, q):
+    xs = sorted(x for x in xs if x is not None)
+    if not xs:
+        return None
+    k = min(len(xs) - 1, max(0, int(round(q / 100 * (len(xs) - 1)))))
+    return round(xs[k], 4)
+
+
+def stats(xs):
+    xs = [x for x in xs if x is not None]
+    return {"n": len(xs), "median": pct(xs, 50), "p95": pct(xs, 95), "max": pct(xs, 100)}
+
+
+def repeated(out, n, trials):
+    """Repeat release, reconnection, reconnection-after-expiry, silent switch and restart."""
+    h = Harness(out / "rep", n=n, port=6655, env={"SDN_BLOCK_HARD_TIMEOUT": "30"})
+    R = {k: [] for k in ("release", "reconnect", "reconnect_after_expiry", "silent", "restart")}
+    try:
+        h.start_controller(); h.start_switches()
+        for i in range(trials):
+            # release: latency, stale entries
+            ip = f"10.8.{i}.1"
+            t = h.command(f"BLOCK: {ip}")
+            v = h.wait_event("block_verified", ip, t)
+            before = sum(live_entries(s, ip) for s in h.switches)
+            tr = h.command(f"UNBLOCK: {ip}")
+            rel = h.wait_event("release", ip, tr)
+            time.sleep(0.2)
+            R["release"].append({"ok": bool(v and rel), "latency_s": rel["ts"] - tr if rel else None,
+                                 "entries_before": before,
+                                 "stale_after": sum(live_entries(s, ip) for s in h.switches)})
+            # reconnect: rules restored once, no duplicates
+            ip = f"10.8.{i}.2"
+            t = h.command(f"BLOCK: {ip}")
+            h.wait_event("block_verified", ip, t)
+            sw = h.switches[i % n]
+            per_switch = live_entries(sw, ip)
+            sw.online = False; sw.kick(); sw.table.clear()      # a restarted switch has an empty table
+            time.sleep(1.0)
+            tb = time.time(); sw.online = True
+            rec = h.wait_event("block_reconciled", ip, tb, timeout=10)
+            time.sleep(0.2)
+            R["reconnect"].append({"ok": rec is not None and live_entries(sw, ip) == per_switch,
+                                   "latency_s": rec["ts"] - tb if rec else None,
+                                   "entries_expected": per_switch,
+                                   "entries_after": live_entries(sw, ip),
+                                   "inconsistent_switches": sum(1 for s in h.switches
+                                                                if live_entries(s, ip) != per_switch)})
+            h.command(f"UNBLOCK: {ip}")
+            time.sleep(0.3)
+            # silent switch: never answers barriers -> re-sent, then reported partial
+            ip = f"10.8.{i}.3"
+            silent = h.switches[(i + 1) % n]
+            silent.drop_barriers = True
+            t = h.command(f"BLOCK: {ip}")
+            part = h.wait_event("block_partial", ip, t, timeout=10)
+            silent.drop_barriers = False
+            R["silent"].append({"ok": part is not None and part["missing_dpids"] == [silent.dpid]
+                                and not h.events("block_verified", ip, t),
+                                "reported_after_s": part["ts"] - t if part else None})
+            h.command(f"UNBLOCK: {ip}")
+            time.sleep(0.3)
+    finally:
+        h.shutdown()
+    h2 = Harness(out / "rep2", n=n, port=6656, env={"SDN_BLOCK_HARD_TIMEOUT": "2", "SDN_BLOCK_MAX_TIMEOUT": "2"})
+    try:
+        h2.start_controller(); h2.start_switches()
+        for i in range(trials):
+            ip = f"10.7.{i}.1"
+            sw = h2.switches[i % n]
+            t = h2.command(f"BLOCK: {ip}")
+            h2.wait_event("block_verified", ip, t)
+            sw.online = False; sw.kick(); sw.table.clear()
+            exp = h2.wait_event("expiry", ip, t, timeout=10)
+            time.sleep(0.3)
+            tb = time.time(); sw.online = True
+            sw.connected.wait(5); time.sleep(1.0)
+            got = [fm for fm in sw.flowmods if fm[1] == "add" and fm[0] >= tb and cookie_ip(fm[2]) == ip]
+            R["reconnect_after_expiry"].append({"ok": exp is not None and not got,
+                                                "rules_reinstalled": len(got),
+                                                "stale_entries": sum(live_entries(s, ip) for s in h2.switches)})
+    finally:
+        h2.shutdown()
+    h3 = Harness(out / "rep3", n=n, port=6657, env={"SDN_BLOCK_HARD_TIMEOUT": "120"})
+    try:
+        h3.start_controller(); h3.start_switches()
+        for i in range(max(1, trials // 2)):
+            ip = f"10.6.{i}.1"
+            t = h3.command(f"BLOCK: {ip}")
+            dec = h3.wait_event("decision", ip, t)
+            h3.wait_event("block_verified", ip, t)
+            h3.stop_controller()
+            for s in h3.switches:
+                s.kick(); s.table.clear()
+            time.sleep(1.0)
+            ts = time.time()
+            h3.start_controller()
+            ver = h3.wait_event("block_verified", ip, ts, timeout=20)
+            time.sleep(0.3)
+            adds = [(s.dpid, fm) for s in h3.switches for fm in s.flowmods
+                    if fm[1] == "add" and fm[0] >= ts and cookie_ip(fm[2]) == ip]
+            remaining = dec["ts"] + dec["timeout"] - ts
+            hts = sorted({fm[3] for _, fm in adds})
+            R["restart"].append({"ok": ver is not None and len({d for d, _ in adds}) == n
+                                 and all(abs(x - remaining) <= 2 for x in hts),
+                                 "latency_s": ver["ts"] - ts if ver else None,
+                                 "remaining_s": round(remaining, 1), "installed_hard_timeout_s": hts,
+                                 "switches": len({d for d, _ in adds})})
+            h3.command(f"UNBLOCK: {ip}")
+            time.sleep(0.5)
+    finally:
+        h3.shutdown()
+    summary = {}
+    for k, rows in R.items():
+        summary[k] = {"trials": len(rows), "success": sum(1 for r in rows if r["ok"])}
+        if any("latency_s" in r for r in rows):
+            summary[k]["latency_s"] = stats([r.get("latency_s") for r in rows])
+        if k == "silent":
+            summary[k]["reported_after_s"] = stats([r["reported_after_s"] for r in rows])
+        for f in ("stale_after", "stale_entries", "inconsistent_switches", "rules_reinstalled"):
+            if rows and f in rows[0]:
+                summary[k][f + "_total"] = sum(r[f] for r in rows)
+    return {"summary": summary, "trials": R}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "ml" / "results" / "live" / "recovery"))
     ap.add_argument("--switches", type=int, default=5)
+    ap.add_argument("--trials", type=int, default=0, help="also repeat the tests this many times")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     res = {"switches": a.switches}
     res.update(t1_t2_t4(out, a.switches))
     res.update(t3_t5(out, a.switches))
+    if a.trials:
+        res["repeated"] = repeated(out, a.switches, a.trials)
     (out / "recovery_results.json").write_text(json.dumps(res, indent=2))
     print(json.dumps(res, indent=2))
 

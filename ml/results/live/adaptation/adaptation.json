@@ -1,0 +1,287 @@
+{
+ "base_model": {
+  "sessions": 26,
+  "fi_sessions": 15,
+  "fi_benign_only": 3,
+  "n_benign": 8,
+  "port_scan_alt_detected": "6/6",
+  "slow_scan_alt_detected": "6/6",
+  "syn_flood_alt_detected": "1/6"
+ },
+ "adapted_k1": [
+  {
+   "sessions": 25,
+   "fi_sessions": 15,
+   "fi_benign_only": 3,
+   "n_benign": 7,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 25,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 7,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 25,
+   "fi_sessions": 15,
+   "fi_benign_only": 3,
+   "n_benign": 7,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 25,
+   "fi_sessions": 15,
+   "fi_benign_only": 3,
+   "n_benign": 7,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 25,
+   "fi_sessions": 15,
+   "fi_benign_only": 3,
+   "n_benign": 7,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 25,
+   "fi_sessions": 15,
+   "fi_benign_only": 3,
+   "n_benign": 7,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 25,
+   "fi_sessions": 15,
+   "fi_benign_only": 3,
+   "n_benign": 7,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 25,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 7,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 25,
+   "fi_sessions": 15,
+   "fi_benign_only": 3,
+   "n_benign": 7,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 25,
+   "fi_sessions": 15,
+   "fi_benign_only": 3,
+   "n_benign": 7,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  }
+ ],
+ "adapted_k2": [
+  {
+   "sessions": 24,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 6,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 24,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 6,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 24,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 6,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 24,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 6,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 24,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 6,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 24,
+   "fi_sessions": 13,
+   "fi_benign_only": 1,
+   "n_benign": 6,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 24,
+   "fi_sessions": 15,
+   "fi_benign_only": 3,
+   "n_benign": 6,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 24,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 6,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 24,
+   "fi_sessions": 15,
+   "fi_benign_only": 3,
+   "n_benign": 6,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 24,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 6,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  }
+ ],
+ "adapted_k4": [
+  {
+   "sessions": 22,
+   "fi_sessions": 15,
+   "fi_benign_only": 3,
+   "n_benign": 4,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 22,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 4,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 22,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 4,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 22,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 4,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 22,
+   "fi_sessions": 13,
+   "fi_benign_only": 1,
+   "n_benign": 4,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 22,
+   "fi_sessions": 13,
+   "fi_benign_only": 1,
+   "n_benign": 4,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 22,
+   "fi_sessions": 13,
+   "fi_benign_only": 1,
+   "n_benign": 4,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 22,
+   "fi_sessions": 13,
+   "fi_benign_only": 1,
+   "n_benign": 4,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 22,
+   "fi_sessions": 14,
+   "fi_benign_only": 2,
+   "n_benign": 4,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  },
+  {
+   "sessions": 22,
+   "fi_sessions": 13,
+   "fi_benign_only": 1,
+   "n_benign": 4,
+   "port_scan_alt_detected": "6/6",
+   "slow_scan_alt_detected": "6/6",
+   "syn_flood_alt_detected": "1/6"
+  }
+ ]
+}
