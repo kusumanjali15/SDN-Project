@@ -15,7 +15,7 @@ from datetime import datetime
 # Add ML module path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import settings
-from controller.enforcement import (
+from controller.enforcement import (PairEvidence, 
     PersistenceTracker, BlockRecord, block_timeout, load_sid_allowlist,
     make_cookie, cookie_for_ip, is_policy_cookie, ip_from_cookie,
     proto_number, COOKIE_MASK_TAG_AND_IP,
@@ -87,7 +87,8 @@ class SimpleSwitch13(app_manager.RyuApp):
 
         # Flow-level ML (paper Section IV): random forest on sensor flows
         self.flow_rf = None
-        self.flow_persistence = PersistenceTracker(settings.PERSISTENCE_R, settings.PERSISTENCE_WINDOW)
+        self.flow_persistence = PairEvidence(settings.PERSISTENCE_R, settings.PERSISTENCE_VOLUME,
+                                             settings.PERSISTENCE_WINDOW)
         self.flow_stats = {'flows': 0, 'positives': 0, 'triggers': 0, 'suppressed': 0}
         self.flow_last_pos = {}               # (src, dst) -> starts of recent positive flows
         self._init_flow_ml()
@@ -473,21 +474,22 @@ class SimpleSwitch13(app_manager.RyuApp):
                 self.flow_stats['suppressed'] += 1
                 continue
             self.flow_stats['positives'] += 1
-            persistent = self.flow_persistence.record(src, now=r["start_ts"])
-            hits = self.flow_persistence.count(src, now=r["start_ts"])
-            if hits <= self.flow_persistence.r:
+            persistent, hits, n_ports = self.flow_persistence.record(
+                src, dst, r.get("dst_port"), now=r["start_ts"])
+            if hits <= self.flow_persistence.r_volume:
                 self.event_log.log('ml_positive', src_ip=src, dst_ip=r.get("dst_ip"),
                                    dst_port=r.get("dst_port"), ip_proto=r.get("protocol"),
-                                   p_attack=round(pa, 3), hits=hits,
+                                   p_attack=round(pa, 3), hits=hits, ports=n_ports,
                                    flow_start=r["start_ts"], flow_emit=r.get("emit_ts"),
                                    read_ts=read_ts)
             if not persistent:
                 continue
             self.flow_stats['triggers'] += 1
-            reason = (f"ML: flow RF P(attack)={pa:.2f}, {hits} positives "
-                      f"in {self.flow_persistence.window:.0f}s")
+            reason = (f"ML: flow RF P(attack)={pa:.2f}, {hits} positives on {n_ports} "
+                      f"ports towards {dst} in {self.flow_persistence.window:.0f}s")
             self.event_log.log('ml_trigger', src_ip=src, dst_ip=r.get("dst_ip"),
                                ip_proto=r.get("protocol"), p_attack=round(pa, 3), hits=hits,
+                               ports=n_ports,
                                flow_start=r["start_ts"], flow_emit=r.get("emit_ts"),
                                read_ts=read_ts, policy=self._policy())
             if self._policy() in ('ml', 'hybrid'):
@@ -718,8 +720,9 @@ class SimpleSwitch13(app_manager.RyuApp):
                 self.alert_history.clear()
                 self.ml_persistence = PersistenceTracker(settings.PERSISTENCE_R,
                                                          settings.PERSISTENCE_WINDOW)
-                self.flow_persistence = PersistenceTracker(settings.PERSISTENCE_R,
-                                                           settings.PERSISTENCE_WINDOW)
+                self.flow_persistence = PairEvidence(settings.PERSISTENCE_R,
+                                                     settings.PERSISTENCE_VOLUME,
+                                                     settings.PERSISTENCE_WINDOW)
                 self.flow_last_pos.clear()
                 self.event_log.log('reset')
                 self.logger.info("✅ Command executed successfully: RESET")

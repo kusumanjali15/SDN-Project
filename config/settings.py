@@ -110,6 +110,9 @@ BARRIER_TIMEOUT = _float("SDN_BARRIER_TIMEOUT", 1.0)
 BARRIER_RETRIES = _int("SDN_BARRIER_RETRIES", 2)
 PERSISTENCE_R = _int("SDN_PERSISTENCE_R", 3)                 # ML positives needed ...
 PERSISTENCE_WINDOW = _float("SDN_PERSISTENCE_WINDOW", 10.0)  # ... within this many seconds
+# Flow ML evidence is counted per (source, destination): a pair triggers with
+# PERSISTENCE_R distinct destination ports or PERSISTENCE_VOLUME positive flows.
+PERSISTENCE_VOLUME = _int("SDN_PERSISTENCE_VOLUME", 10)
 ML_CONFIDENCE = _float("SDN_ML_CONFIDENCE", 0.60)            # RF confidence for a positive
 # Flow-level ML (the paper's ML component): ml/live/flow_sensor.py writes finished
 # flows from the mirror port to FLOWS_FILE; the controller classifies them with a

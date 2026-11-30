@@ -38,7 +38,7 @@ def summarize(rows):
     d = pd.DataFrame(rows)
     att = d[d["detected"].notna()]
     det = att[att["detected"] == True]                   # noqa: E712
-    slow = att[att["variant"].str.contains("T2")]
+    slow = att[att["variant"].str.contains("T2|slow")]
     return {"blocked": int(len(det)), "attacks": int(len(att)),
             "slow_blocked": int((slow["detected"] == True).sum()), "slow": int(len(slow)),  # noqa: E712
             "median_t_s": round(float(det["t_detect_s"].median()), 2) if len(det) else None,
@@ -49,16 +49,35 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--train", required=True); ap.add_argument("--heldout", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--gen", help="flows of the new-tools / bursty-benign run (optional)")
     a = ap.parse_args()
     tr, ho = load(a.train), load(a.heldout)
     p_tr, p_ho = scores(tr, ho)
-    grid = [(r, w, th) for th in (0.5, 0.6, 0.7, 0.8) for r in (1, 2, 3, 5) for w in (5.0, 10.0, 20.0)]
+    grid = [(r, v, w, th) for th in (0.5, 0.6, 0.7, 0.8) for r in (1, 2, 3, 5)
+            for v in (5, 10, 20) for w in (5.0, 10.0, 20.0)]
+    gen = load(a.gen) if a.gen else None
+    p_gen = None
+    if gen is not None:
+        base = pd.concat([tr, ho], ignore_index=True)
+        det = cd.Detector().fit(X(base), base["cls"].values)
+        p_gen = p_att(det, X(gen))
     out = []
-    for r, w, th in grid:
-        A = summarize(session_level(tr, p_tr >= th, r_hits=r, window=w))
-        B = summarize(session_level(ho, p_ho >= th, r_hits=r, window=w))
-        out.append({"r": r, "W": w, "theta": th, "in_domain": A, "held_out": B})
-        print(r, w, th, A, B, flush=True)
+    for r, v, w, th in grid:
+        A = summarize(session_level(tr, p_tr >= th, r_hits=r, window=w, r_volume=v))
+        B = summarize(session_level(ho, p_ho >= th, r_hits=r, window=w, r_volume=v))
+        G = summarize(session_level(gen, p_gen >= th, r_hits=r, window=w, r_volume=v)) \
+            if gen is not None else None
+        out.append({"r_ports": r, "r_volume": v, "W": w, "theta": th, "in_domain": A,
+                    "held_out": B, "new_tools_bursty": G})
+        print(r, v, w, th, A, B, G, flush=True)
+    for r in (1, 2, 3, 5):    # the original per-source rule, for comparison
+        A = summarize(session_level(tr, p_tr >= 0.6, r_hits=r, rule="source"))
+        B = summarize(session_level(ho, p_ho >= 0.6, r_hits=r, rule="source"))
+        G = summarize(session_level(gen, p_gen >= 0.6, r_hits=r, rule="source")) \
+            if gen is not None else None
+        out.append({"rule": "source", "r": r, "W": 10.0, "theta": 0.6, "in_domain": A,
+                    "held_out": B, "new_tools_bursty": G})
+        print("source", r, A, B, G, flush=True)
     Path(a.out).mkdir(parents=True, exist_ok=True)
     (Path(a.out) / "sensitivity.json").write_text(json.dumps(out, indent=1))
 

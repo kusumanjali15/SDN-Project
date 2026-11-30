@@ -35,9 +35,10 @@ sys.path.insert(0, str(ROOT))
 from ml.live import flow_model as fm                      # noqa: E402
 from ml.evaluation import crossdataset as cd              # noqa: E402
 
-R_HITS, WINDOW, CONF = 3, 10.0, 0.60
+R_HITS, WINDOW, CONF, R_VOLUME = 3, 10.0, 0.60, 10
 CLS = {"benign": "benign", "syn_flood": "flood", "syn_lowrate": "flood",
-       "port_scan": "scan", "slow_scan": "scan"}
+       "port_scan": "scan", "slow_scan": "scan", "syn_flood_alt": "flood",
+       "port_scan_alt": "scan", "slow_scan_alt": "scan"}
 
 
 def load(path):
@@ -52,7 +53,7 @@ def X(df):
     return fm.matrix(df.to_dict("records"))
 
 
-def session_level(df, pos, r_hits=None, window=None):
+def session_level(df, pos, r_hits=None, window=None, r_volume=None, rule="pair"):
     """Replay the controller's decision rule per session; one row per session.
 
     Positives are processed in the order the sensor emits them. A positive flow
@@ -63,7 +64,7 @@ def session_level(df, pos, r_hits=None, window=None):
     with signature enforcement on, the attacker->victim block is taken to exist
     from the attack start.
     """
-    R_HITS_, WINDOW_ = (r_hits or R_HITS), (window or WINDOW)
+    R_HITS_, WINDOW_, R_VOL_ = (r_hits or R_HITS), (window or WINDOW), (r_volume or R_VOLUME)
     df = df.assign(pos=pos)
     rows = []
     for sid, s in df.groupby("session_id", sort=False):
@@ -87,9 +88,14 @@ def session_level(df, pos, r_hits=None, window=None):
             if len(rev) >= len(fwd) or (b and b[0] == src and st >= b[1]):
                 suppressed += 1
                 continue
-            q = [t for t in hits.get(src, []) if st - t <= WINDOW_] + [st]
-            hits[src] = q
-            if len(q) >= R_HITS_:
+            key = (src, dst) if rule == "pair" else src
+            q = [e for e in hits.get(key, []) if st - e[0] <= WINDOW_] + [(st, r.dst_port)]
+            hits[key] = q
+            if rule == "pair":    # destination-aware: distinct ports or volume
+                fire = len({e[1] for e in q}) >= R_HITS_ or len(q) >= R_VOL_
+            else:                 # per source, any destination (original rule)
+                fire = len(q) >= R_HITS_
+            if fire:
                 trig[src] = em
                 blocked[src] = (dst, st)
         false = sorted(h for h in trig if h != att)

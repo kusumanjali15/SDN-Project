@@ -161,3 +161,33 @@ def load_sid_allowlist(path) -> Optional[Set[int]]:
         if line.isdigit():
             sids.add(int(line))
     return sids
+
+
+class PairEvidence:
+    """Destination-aware persistence for flow-classifier evidence.
+
+    Positive flows are grouped by (source, destination), the same pair a scoped
+    block covers. A pair triggers when, within `window` seconds, its positive flows
+    reach `r_ports` distinct destination ports (scan-like evidence) or `r_volume`
+    flows in total (flood-like evidence). Benign bursts of refused connections to
+    one service (one port, spread over several peers) reach neither.
+    """
+
+    def __init__(self, r_ports=3, r_volume=10, window=10.0):
+        self.r_ports, self.r_volume, self.window = int(r_ports), int(r_volume), float(window)
+        self._events = {}          # (src, dst) -> [(start_ts, dst_port)]
+
+    def record(self, src, dst, port, now):
+        key = (src, dst)
+        q = [e for e in self._events.get(key, []) if now - e[0] <= self.window]
+        q.append((now, port))
+        self._events[key] = q
+        n_ports = len({p for _, p in q})
+        return (n_ports >= self.r_ports or len(q) >= self.r_volume), len(q), n_ports
+
+    def reset(self, src=None):
+        if src is None:
+            self._events.clear()
+            return
+        for key in [k for k in self._events if k[0] == src]:
+            del self._events[key]

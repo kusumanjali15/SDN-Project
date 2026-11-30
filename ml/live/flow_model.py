@@ -31,7 +31,8 @@ LOG_FIELDS = ("flow_duration", "tot_fwd_pkts", "tot_bwd_pkts", "flow_pkts_s", "f
 FLAGS = {"syn_flag": "syn_flag_cnt", "ack_flag": "ack_flag_cnt", "rst_flag": "rst_flag_cnt",
          "fin_flag": "fin_flag_cnt", "psh_flag": "psh_flag_cnt"}
 CLASS_OF = {"benign": "benign", "syn_flood": "flood", "syn_lowrate": "flood",
-            "port_scan": "scan", "slow_scan": "scan"}
+            "port_scan": "scan", "slow_scan": "scan", "syn_flood_alt": "flood",
+            "port_scan_alt": "scan", "slow_scan_alt": "scan"}
 SEED = 42
 
 
