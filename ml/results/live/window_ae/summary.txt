@@ -1,0 +1,12 @@
+in_domain_cv   rf         attacks 20/20  false-iso sessions 0/40  flow recall 0.998  fpr 0.0299
+in_domain_cv   ae         attacks 20/20  false-iso sessions 0/40  flow recall 0.9995  fpr 0.0109
+in_domain_cv   ae_and_rf  attacks 20/20  false-iso sessions 0/40  flow recall 0.9978  fpr 0.007
+heldout        rf         attacks 26/27  false-iso sessions 0/67  flow recall 0.9353  fpr 0.0178
+heldout        ae         attacks 27/27  false-iso sessions 0/67  flow recall 0.993  fpr 0.0124
+heldout        ae_and_rf  attacks 26/27  false-iso sessions 0/67  flow recall 0.9331  fpr 0.0057
+live           rf         attacks 22/22  false-iso sessions 0/30  flow recall 0.9876  fpr 0.0312
+live           ae         attacks 22/22  false-iso sessions 0/30  flow recall 0.9964  fpr 0.0327
+live           ae_and_rf  attacks 22/22  false-iso sessions 0/30  flow recall 0.9867  fpr 0.003
+newtools       rf         attacks 13/18  false-iso sessions 0/26  flow recall 0.9837  fpr 0.0497
+newtools       ae         attacks 13/18  false-iso sessions 2/26  flow recall 0.9963  fpr 0.3366
+newtools       ae_and_rf  attacks 13/18  false-iso sessions 0/26  flow recall 0.982  fpr 0.0304

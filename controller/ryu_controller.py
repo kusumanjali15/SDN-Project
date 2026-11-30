@@ -9,6 +9,7 @@ import sys
 import warnings
 import threading
 import json
+import numpy as np
 import time
 from datetime import datetime
 
@@ -412,6 +413,20 @@ class SimpleSwitch13(app_manager.RyuApp):
         except Exception as e:
             self.logger.error("Flow ML off: could not load the model: %s", e)
             self.flow_rf = None
+            return
+        if not settings.FLOW_AE:
+            return
+        try:
+            from ml.live import window_ae
+            t0 = time.time()
+            self.flow_ae, cache, trained = window_ae.load_or_train(data, settings.FLOW_AE_CACHE)
+            self.flow_window = window_ae.PairWindow(settings.PERSISTENCE_WINDOW)
+            self.logger.info("🤖 Window AE %s in %.1fs (threshold %.4f, %s)",
+                             "trained" if trained else "loaded", time.time() - t0,
+                             self.flow_ae.threshold, cache)
+        except Exception as e:
+            self.logger.error("Window AE gate off (forest alone): %s", e)
+            self.flow_ae = None
 
     def _flow_ml_loop(self):
         """Tail the sensor's flow file and classify new flows every 0.2 s."""
@@ -454,8 +469,18 @@ class SimpleSwitch13(app_manager.RyuApp):
             return
         self.flow_stats['flows'] += len(recs)
         p = self.flow_model.p_attack(self.flow_rf, self.flow_model.matrix(recs))
-        positives = sorted(((r, float(pa)) for r, pa in zip(recs, p)
-                            if pa >= self.ml_block_threshold),
+        rf_pos = p >= self.ml_block_threshold
+        ae = getattr(self, "flow_ae", None)
+        if ae is not None:
+            # every flow enters its pair window (in emission order); a forest positive
+            # counts only if the autoencoder also flags the pair's window
+            W = [self.flow_window.update(r) for r in recs]
+            ae_pos = ae.flag(np.asarray(W))
+            self.flow_stats['ae_vetoed'] = (self.flow_stats.get('ae_vetoed', 0)
+                                            + int((rf_pos & ~ae_pos).sum()))
+            rf_pos = rf_pos & ae_pos
+            self.flow_window.prune(max(float(r.get("start_ts") or 0) for r in recs))
+        positives = sorted(((r, float(pa)) for r, pa, ok in zip(recs, p, rf_pos) if ok),
                            key=lambda x: x[0]["start_ts"])
         for r, pa in positives:
             src, dst = r["src_ip"], r.get("dst_ip")
@@ -485,7 +510,7 @@ class SimpleSwitch13(app_manager.RyuApp):
             if not persistent:
                 continue
             self.flow_stats['triggers'] += 1
-            reason = (f"ML: flow RF P(attack)={pa:.2f}, {hits} positives on {n_ports} "
+            reason = (f"ML: flow RF P(attack)={pa:.2f}{' + window AE' if ae is not None else ''}, {hits} positives on {n_ports} "
                       f"ports towards {dst} in {self.flow_persistence.window:.0f}s")
             self.event_log.log('ml_trigger', src_ip=src, dst_ip=r.get("dst_ip"),
                                ip_proto=r.get("protocol"), p_attack=round(pa, 3), hits=hits,
@@ -724,6 +749,8 @@ class SimpleSwitch13(app_manager.RyuApp):
                                                      settings.PERSISTENCE_VOLUME,
                                                      settings.PERSISTENCE_WINDOW)
                 self.flow_last_pos.clear()
+                if getattr(self, "flow_window", None) is not None:
+                    self.flow_window.clear()
                 self.event_log.log('reset')
                 self.logger.info("✅ Command executed successfully: RESET")
 

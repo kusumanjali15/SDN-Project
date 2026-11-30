@@ -1,0 +1,1223 @@
+{
+ "in_domain_cv": {
+  "rf": {
+   "flow": {
+    "precision": 0.9985,
+    "recall": 0.998,
+    "f1": 0.9983,
+    "benign_fpr": 0.0299,
+    "tp": 51225,
+    "fp": 77,
+    "fn": 102,
+    "tn": 2500,
+    "recall_flood": 0.998,
+    "recall_scan": 0.9985
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 10,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_100pps": {
+     "sessions": 1,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_2000pps": {
+     "sessions": 3,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_20pps": {
+     "sessions": 4,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_500pps": {
+     "sessions": 2,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T2_top100": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 2.412,
+     "max_t_detect_s": 2.431,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T3_1024": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.25,
+     "max_t_detect_s": 1.25,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_1024": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.25,
+     "max_t_detect_s": 1.294,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_top100": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.292,
+     "max_t_detect_s": 1.332,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_100pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.284,
+     "max_t_detect_s": 1.284,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_2000pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.056,
+     "max_t_detect_s": 1.081,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_20pps": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.636,
+     "max_t_detect_s": 2.383,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_500pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.21,
+     "max_t_detect_s": 1.257,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 40,
+     "sessions_with_false_isolation": 0,
+     "false_isolated_hosts": 0
+    }
+   }
+  },
+  "ae": {
+   "flow": {
+    "precision": 0.9995,
+    "recall": 0.9995,
+    "f1": 0.9995,
+    "benign_fpr": 0.0109,
+    "tp": 51303,
+    "fp": 28,
+    "fn": 24,
+    "tn": 2549,
+    "recall_flood": 0.9997,
+    "recall_scan": 0.9981
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 10,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_100pps": {
+     "sessions": 1,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_2000pps": {
+     "sessions": 3,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_20pps": {
+     "sessions": 4,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_500pps": {
+     "sessions": 2,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T2_top100": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 2.418,
+     "max_t_detect_s": 2.431,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T3_1024": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.25,
+     "max_t_detect_s": 1.25,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_1024": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.25,
+     "max_t_detect_s": 1.294,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_top100": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.292,
+     "max_t_detect_s": 1.332,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_100pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.284,
+     "max_t_detect_s": 1.284,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_2000pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.056,
+     "max_t_detect_s": 1.081,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_20pps": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.636,
+     "max_t_detect_s": 2.383,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_500pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.21,
+     "max_t_detect_s": 1.257,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 40,
+     "sessions_with_false_isolation": 0,
+     "false_isolated_hosts": 0
+    }
+   }
+  },
+  "ae_and_rf": {
+   "flow": {
+    "precision": 0.9996,
+    "recall": 0.9978,
+    "f1": 0.9987,
+    "benign_fpr": 0.007,
+    "tp": 51212,
+    "fp": 18,
+    "fn": 115,
+    "tn": 2559,
+    "recall_flood": 0.9978,
+    "recall_scan": 0.997
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 10,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_100pps": {
+     "sessions": 1,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_2000pps": {
+     "sessions": 3,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_20pps": {
+     "sessions": 4,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_500pps": {
+     "sessions": 2,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T2_top100": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 2.418,
+     "max_t_detect_s": 2.431,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T3_1024": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.25,
+     "max_t_detect_s": 1.25,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_1024": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.25,
+     "max_t_detect_s": 1.294,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_top100": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.292,
+     "max_t_detect_s": 1.332,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_100pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.284,
+     "max_t_detect_s": 1.284,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_2000pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.056,
+     "max_t_detect_s": 1.081,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_20pps": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.636,
+     "max_t_detect_s": 2.383,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_500pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.21,
+     "max_t_detect_s": 1.257,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 40,
+     "sessions_with_false_isolation": 0,
+     "false_isolated_hosts": 0
+    }
+   }
+  }
+ },
+ "threshold": 3.7488585528596197,
+ "heldout": {
+  "rf": {
+   "flow": {
+    "precision": 0.9671,
+    "recall": 0.9353,
+    "f1": 0.9509,
+    "benign_fpr": 0.0178,
+    "tp": 4962,
+    "fp": 169,
+    "fn": 343,
+    "tn": 9326,
+    "recall_flood": 0.8443,
+    "recall_scan": 0.9779
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 19,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_100pps": {
+     "sessions": 7,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_2000pps": {
+     "sessions": 3,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_20pps": {
+     "sessions": 3,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_500pps": {
+     "sessions": 6,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T2_top100": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 2.204,
+     "max_t_detect_s": 2.397,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_1024": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 1.217,
+     "max_t_detect_s": 1.267,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_top100": {
+     "sessions": 5,
+     "with_attack_flows": 5,
+     "detected": 5,
+     "median_t_detect_s": 1.242,
+     "max_t_detect_s": 1.272,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_100pps": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.357,
+     "max_t_detect_s": 1.366,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_2000pps": {
+     "sessions": 5,
+     "with_attack_flows": 4,
+     "detected": 3,
+     "median_t_detect_s": 1.263,
+     "max_t_detect_s": 1.3,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_20pps": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.538,
+     "max_t_detect_s": 1.565,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_500pps": {
+     "sessions": 6,
+     "with_attack_flows": 5,
+     "detected": 5,
+     "median_t_detect_s": 1.291,
+     "max_t_detect_s": 1.306,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 67,
+     "sessions_with_false_isolation": 0,
+     "false_isolated_hosts": 0
+    }
+   }
+  },
+  "ae": {
+   "flow": {
+    "precision": 0.9781,
+    "recall": 0.993,
+    "f1": 0.9855,
+    "benign_fpr": 0.0124,
+    "tp": 5268,
+    "fp": 118,
+    "fn": 37,
+    "tn": 9377,
+    "recall_flood": 0.984,
+    "recall_scan": 0.9972
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 19,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_100pps": {
+     "sessions": 7,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_2000pps": {
+     "sessions": 3,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_20pps": {
+     "sessions": 3,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_500pps": {
+     "sessions": 6,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T2_top100": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 2.405,
+     "max_t_detect_s": 2.413,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_1024": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 1.217,
+     "max_t_detect_s": 1.263,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_top100": {
+     "sessions": 5,
+     "with_attack_flows": 5,
+     "detected": 5,
+     "median_t_detect_s": 1.242,
+     "max_t_detect_s": 1.266,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_100pps": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.366,
+     "max_t_detect_s": 1.371,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_2000pps": {
+     "sessions": 5,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.262,
+     "max_t_detect_s": 1.281,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_20pps": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.676,
+     "max_t_detect_s": 1.806,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_500pps": {
+     "sessions": 6,
+     "with_attack_flows": 5,
+     "detected": 5,
+     "median_t_detect_s": 1.281,
+     "max_t_detect_s": 1.283,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 67,
+     "sessions_with_false_isolation": 0,
+     "false_isolated_hosts": 0
+    }
+   }
+  },
+  "ae_and_rf": {
+   "flow": {
+    "precision": 0.9892,
+    "recall": 0.9331,
+    "f1": 0.9603,
+    "benign_fpr": 0.0057,
+    "tp": 4950,
+    "fp": 54,
+    "fn": 355,
+    "tn": 9441,
+    "recall_flood": 0.8384,
+    "recall_scan": 0.9773
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 19,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_100pps": {
+     "sessions": 7,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_2000pps": {
+     "sessions": 3,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_20pps": {
+     "sessions": 3,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "icmp_flood / icmp_500pps": {
+     "sessions": 6,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T2_top100": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 2.405,
+     "max_t_detect_s": 2.413,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_1024": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 1.217,
+     "max_t_detect_s": 1.267,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_top100": {
+     "sessions": 5,
+     "with_attack_flows": 5,
+     "detected": 5,
+     "median_t_detect_s": 1.242,
+     "max_t_detect_s": 1.272,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_100pps": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.366,
+     "max_t_detect_s": 1.371,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_2000pps": {
+     "sessions": 5,
+     "with_attack_flows": 4,
+     "detected": 3,
+     "median_t_detect_s": 1.264,
+     "max_t_detect_s": 1.3,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_20pps": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.676,
+     "max_t_detect_s": 1.806,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_500pps": {
+     "sessions": 6,
+     "with_attack_flows": 5,
+     "detected": 5,
+     "median_t_detect_s": 1.291,
+     "max_t_detect_s": 1.306,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 67,
+     "sessions_with_false_isolation": 0,
+     "false_isolated_hosts": 0
+    }
+   }
+  }
+ },
+ "live": {
+  "rf": {
+   "flow": {
+    "precision": 0.9917,
+    "recall": 0.9876,
+    "f1": 0.9896,
+    "benign_fpr": 0.0312,
+    "tp": 7497,
+    "fp": 63,
+    "fn": 94,
+    "tn": 1953,
+    "recall_flood": 0.9865,
+    "recall_scan": 0.9892
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 8,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T2_top100": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 2.799,
+     "max_t_detect_s": 2.805,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T3_1024": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.27,
+     "max_t_detect_s": 1.29,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_1024": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.097,
+     "max_t_detect_s": 1.097,
+     "sessions_with_false_isolation": 0
+    },
+    "slow_scan / scan_T2_top100": {
+     "sessions": 10,
+     "with_attack_flows": 10,
+     "detected": 10,
+     "median_t_detect_s": 2.4,
+     "max_t_detect_s": 2.443,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_2000pps": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 1.255,
+     "max_t_detect_s": 1.291,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_20pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.763,
+     "max_t_detect_s": 1.812,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_500pps": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.28,
+     "max_t_detect_s": 1.28,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 30,
+     "sessions_with_false_isolation": 0,
+     "false_isolated_hosts": 0
+    }
+   }
+  },
+  "ae": {
+   "flow": {
+    "precision": 0.9913,
+    "recall": 0.9964,
+    "f1": 0.9939,
+    "benign_fpr": 0.0327,
+    "tp": 7564,
+    "fp": 66,
+    "fn": 27,
+    "tn": 1950,
+    "recall_flood": 0.9975,
+    "recall_scan": 0.9949
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 8,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T2_top100": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 2.403,
+     "max_t_detect_s": 2.449,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T3_1024": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.265,
+     "max_t_detect_s": 1.281,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_1024": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.097,
+     "max_t_detect_s": 1.097,
+     "sessions_with_false_isolation": 0
+    },
+    "slow_scan / scan_T2_top100": {
+     "sessions": 10,
+     "with_attack_flows": 10,
+     "detected": 10,
+     "median_t_detect_s": 2.404,
+     "max_t_detect_s": 2.456,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_2000pps": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 1.255,
+     "max_t_detect_s": 1.287,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_20pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.788,
+     "max_t_detect_s": 1.812,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_500pps": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.029,
+     "max_t_detect_s": 1.029,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 30,
+     "sessions_with_false_isolation": 0,
+     "false_isolated_hosts": 0
+    }
+   }
+  },
+  "ae_and_rf": {
+   "flow": {
+    "precision": 0.9992,
+    "recall": 0.9867,
+    "f1": 0.9929,
+    "benign_fpr": 0.003,
+    "tp": 7490,
+    "fp": 6,
+    "fn": 101,
+    "tn": 2010,
+    "recall_flood": 0.9856,
+    "recall_scan": 0.9883
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 8,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T2_top100": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 2.799,
+     "max_t_detect_s": 2.805,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T3_1024": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.27,
+     "max_t_detect_s": 1.29,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan / scan_T4_1024": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.097,
+     "max_t_detect_s": 1.097,
+     "sessions_with_false_isolation": 0
+    },
+    "slow_scan / scan_T2_top100": {
+     "sessions": 10,
+     "with_attack_flows": 10,
+     "detected": 10,
+     "median_t_detect_s": 2.404,
+     "max_t_detect_s": 2.456,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_2000pps": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 3,
+     "median_t_detect_s": 1.255,
+     "max_t_detect_s": 1.291,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_20pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.814,
+     "max_t_detect_s": 1.863,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood / syn_500pps": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.28,
+     "max_t_detect_s": 1.28,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 30,
+     "sessions_with_false_isolation": 0,
+     "false_isolated_hosts": 0
+    }
+   }
+  }
+ },
+ "newtools": {
+  "rf": {
+   "flow": {
+    "precision": 0.9449,
+    "recall": 0.9837,
+    "f1": 0.9639,
+    "benign_fpr": 0.0497,
+    "tp": 3446,
+    "fp": 201,
+    "fn": 57,
+    "tn": 3840,
+    "recall_flood": 0.9855,
+    "recall_scan": 0.9833
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 8,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan_alt / connscan_fast_1024": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.268,
+     "max_t_detect_s": 1.279,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan_alt / connscan_fast_200": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.277,
+     "max_t_detect_s": 1.331,
+     "sessions_with_false_isolation": 0
+    },
+    "slow_scan_alt / connscan_slow_200": {
+     "sessions": 6,
+     "with_attack_flows": 6,
+     "detected": 6,
+     "median_t_detect_s": 2.529,
+     "max_t_detect_s": 3.262,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood_alt / nping_syn_1000pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood_alt / nping_syn_100pps": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood_alt / pyraw_syn_500pps": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.268,
+     "max_t_detect_s": 1.268,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 26,
+     "sessions_with_false_isolation": 0,
+     "false_isolated_hosts": 0
+    }
+   }
+  },
+  "ae": {
+   "flow": {
+    "precision": 0.7196,
+    "recall": 0.9963,
+    "f1": 0.8356,
+    "benign_fpr": 0.3366,
+    "tp": 3490,
+    "fp": 1360,
+    "fn": 13,
+    "tn": 2681,
+    "recall_flood": 0.9984,
+    "recall_scan": 0.9958
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 8,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan_alt / connscan_fast_1024": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.268,
+     "max_t_detect_s": 1.278,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan_alt / connscan_fast_200": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.268,
+     "max_t_detect_s": 1.331,
+     "sessions_with_false_isolation": 1
+    },
+    "slow_scan_alt / connscan_slow_200": {
+     "sessions": 6,
+     "with_attack_flows": 6,
+     "detected": 6,
+     "median_t_detect_s": 2.649,
+     "max_t_detect_s": 2.869,
+     "sessions_with_false_isolation": 1
+    },
+    "syn_flood_alt / nping_syn_1000pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood_alt / nping_syn_100pps": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood_alt / pyraw_syn_500pps": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.277,
+     "max_t_detect_s": 1.277,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 26,
+     "sessions_with_false_isolation": 2,
+     "false_isolated_hosts": 2
+    }
+   }
+  },
+  "ae_and_rf": {
+   "flow": {
+    "precision": 0.9655,
+    "recall": 0.982,
+    "f1": 0.9737,
+    "benign_fpr": 0.0304,
+    "tp": 3440,
+    "fp": 123,
+    "fn": 63,
+    "tn": 3918,
+    "recall_flood": 0.9839,
+    "recall_scan": 0.9816
+   },
+   "session": {
+    "benign / benign": {
+     "sessions": 8,
+     "with_attack_flows": 0,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan_alt / connscan_fast_1024": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 2,
+     "median_t_detect_s": 1.268,
+     "max_t_detect_s": 1.279,
+     "sessions_with_false_isolation": 0
+    },
+    "port_scan_alt / connscan_fast_200": {
+     "sessions": 4,
+     "with_attack_flows": 4,
+     "detected": 4,
+     "median_t_detect_s": 1.277,
+     "max_t_detect_s": 1.331,
+     "sessions_with_false_isolation": 0
+    },
+    "slow_scan_alt / connscan_slow_200": {
+     "sessions": 6,
+     "with_attack_flows": 6,
+     "detected": 6,
+     "median_t_detect_s": 2.768,
+     "max_t_detect_s": 3.262,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood_alt / nping_syn_1000pps": {
+     "sessions": 2,
+     "with_attack_flows": 2,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood_alt / nping_syn_100pps": {
+     "sessions": 3,
+     "with_attack_flows": 3,
+     "detected": 0,
+     "median_t_detect_s": null,
+     "max_t_detect_s": null,
+     "sessions_with_false_isolation": 0
+    },
+    "syn_flood_alt / pyraw_syn_500pps": {
+     "sessions": 1,
+     "with_attack_flows": 1,
+     "detected": 1,
+     "median_t_detect_s": 1.272,
+     "max_t_detect_s": 1.272,
+     "sessions_with_false_isolation": 0
+    },
+    "_total": {
+     "sessions": 26,
+     "sessions_with_false_isolation": 0,
+     "false_isolated_hosts": 0
+    }
+   }
+  }
+ }
+}

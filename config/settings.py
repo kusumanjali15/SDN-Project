@@ -121,6 +121,10 @@ FLOW_ML = os.environ.get("SDN_FLOW_ML", "true").strip().lower() not in ("0", "fa
 FLOWS_FILE = _path("SDN_FLOWS_FILE", RUNTIME_DIR / "flows.jsonl")
 FLOW_TRAIN_DATA = _path("SDN_FLOW_TRAIN_DATA", DATASET_DIR / "live_train_flows.csv")
 FLOW_MODEL_CACHE = RUNTIME_DIR / "flow_rf.pkl"
+# Window autoencoder gate: a flow is a positive only if the forest flags it AND the
+# autoencoder flags its (source, destination) traffic over PERSISTENCE_WINDOW.
+FLOW_AE = os.environ.get("SDN_FLOW_AE", "true").strip().lower() not in ("0", "false", "no", "off")
+FLOW_AE_CACHE = RUNTIME_DIR / "flow_wae.pkl"
 # Legacy packet-in ML (older predictor, not used in the paper's evaluation). Off = signature path only; ML is then
 # evaluated offline on the captured pcaps. Keeps the controller fast under floods.
 ML_LIVE = os.environ.get("SDN_ML_LIVE", "false").strip().lower() not in ("0", "false", "no", "off")
