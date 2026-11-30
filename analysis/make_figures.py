@@ -180,7 +180,7 @@ def fig_architecture(out):
     box(ax, 0.68, 0.36, 0.315, 0.60, "", fc="#f3f8fe", ec=ctrl)
     ax.text(0.8375, 0.925, "Ryu controller", ha="center", fontsize=6.3, color=ctrl)
     box(ax, 0.69, 0.75, 0.135, 0.14, "Signature path\napproved SIDs only", fs=5.4)
-    box(ax, 0.69, 0.54, 0.135, 0.16, "Flow RF\nP(attack) >= 0.6\n3 in 10 s per source", fs=5.4)
+    box(ax, 0.69, 0.54, 0.135, 0.16, "RF AND pair AE\n3 ports / 10 flows\nper pair in 10 s", fs=5.4)
     box(ax, 0.84, 0.54, 0.145, 0.35, "Decision\nscope (src, dst, proto)\npolicy cookie\ntimeout 120 s,\nx2 per repeat, <= 900 s\nreply-direction\nsuppression", fs=5.2)
     box(ax, 0.69, 0.39, 0.295, 0.10, "FlowMod + barrier on every switch\n-> block_verified; expiry, release, reconcile", fs=5.2)
     arrow(ax, 0.63, 0.845, 0.69, 0.82, ev)
@@ -195,7 +195,7 @@ def fig_architecture(out):
                                 connectionstyle="arc3,rad=-0.2", mutation_scale=7))
     ax.text(0.53, 0.40, "OpenFlow 1.3: scoped drop rules", fontsize=5.6, color=ctrl,
             ha="center")
-    box(ax, 0.36, 0.03, 0.27, 0.20, "Offline: labelled sessions (schedule.csv),\nreplayed through the sensor code;\nRF training; InSDN cross-dataset test",
+    box(ax, 0.36, 0.03, 0.27, 0.20, "Offline: labelled sessions (schedule.csv),\nreplayed through the sensor code;\nRF and autoencoder training",
         fc="#ffffff", ec="#999999", fs=5.4)
     box(ax, 0.68, 0.03, 0.315, 0.20, "Event log per run: alert, ml_positive, ml_trigger,\ndecision, flowmod_sent, barrier_ack,\nblock_verified, release",
         fc="#ffffff", ec="#999999", fs=5.4)
