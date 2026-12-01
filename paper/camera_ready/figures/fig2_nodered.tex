@@ -1,0 +1,74 @@
+% Fig. 2 -- Node-RED flow (redrawn from the editor; same groups and nodes)
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >={Stealth[length=1.4mm]},
+  nd/.style={draw=black!55, rounded corners=1.5pt, fill=#1, align=center, inner sep=1.4pt,
+             minimum height=4.2mm, text width=22mm, execute at begin node={\hyphenpenalty=10000}},
+  nd/.default={orange!18},
+  atk/.style={nd=red!14, draw=red!60!black},
+  onode/.style={nd=black!8},
+  ui/.style={nd=cyan!15},
+  grp/.style={draw=#1, rounded corners=2pt, line width=0.5pt, inner xsep=2.5pt},
+  gt/.style={font=\scriptsize\bfseries, anchor=north west, inner sep=1.2pt, text=black!70},
+  w/.style={->, black!55, line width=0.45pt},
+]
+% device groups (each node = simulated device: inject + function)
+\node[nd] (lr1) at (0,0)      {LR smart light};
+\node[nd] (lr2) at (0,-0.5)  {LR smart TV};
+\node[atk] (syn) at (0,-1.0) {SYN flood switch};
+\node[nd] (bd1) at (0,-2.1)  {Bedroom smart AC};
+\node[nd] (k1) at (0,-3.2)  {Kitchen light};
+\node[nd] (k2) at (0,-3.7)  {Fridge telemetry};
+\node[atk] (icmp) at (0,-4.2) {ICMP flood switch};
+\node[nd] (cam) at (0,-5.3)  {Security camera};
+\begin{scope}[on background layer]
+  \node[grp=black!50, fill=black!3, fit=(lr1)(syn), inner ysep=7pt, yshift=4pt] (g1) {};
+  \node[grp=black!50, fill=black!3, fit=(bd1), inner ysep=7pt, yshift=4pt] (g2) {};
+  \node[grp=black!50, fill=black!3, fit=(k1)(icmp), inner ysep=7pt, yshift=4pt] (g3) {};
+  \node[grp=red!70!black, fill=red!4, fit=(cam), inner ysep=7pt, yshift=4pt] (g4) {};
+\end{scope}
+\node[gt] at (g1.north west) {LIVING ROOM};
+\node[gt] at (g2.north west) {BEDROOM};
+\node[gt] at (g3.north west) {KITCHEN};
+\node[gt] at (g4.north west) {OUTDOORS};
+
+% aggregation and dispatch
+\node[nd, text width=19mm] (agg) at (3.55,-2.4) {\textbf{Home-1 aggregator}};
+\foreach \n in {lr1,lr2,syn,bd1,k1,k2,icmp,cam} \draw[w] (\n.east) -- (agg.west);
+\node[onode, text width=19mm] (bus) at (3.55,-3.1) {HOME1 bus out};
+\node[onode, text width=19mm] (gw) at (3.55,-3.65) {To IoT gateway};
+\draw[w] (agg.south) -- (bus.north);
+\draw[w] (agg.east) -- ++(0.2,0) |- (gw.east);
+\node[nd, text width=19mm] (disp) at (3.55,-1.6) {Network dispatcher};
+\draw[w] (agg.north) -- (disp.south);
+\node[nd, text width=15mm] (f1) at (6.05,-1.6) {Function 1};
+\draw[w] (disp.east) -- (f1.west);
+\node[onode, text width=15mm] (tcp) at (6.05,-2.2) {TCP out};
+\node[nd=green!12, text width=15mm] (dbg) at (6.05,-2.8) {Debug};
+\draw[w] (f1.south) -- (tcp.north);
+\draw[w] (f1.east) -- ++(0.15,0) |- (dbg.east);
+
+% human presence
+\node[nd] (hp1) at (3.55,-0.2) {Presence simulator};
+\node[nd, text width=15mm] (hp2) at (6.05,-0.2) {Presence context};
+\draw[w] (hp1.east) -- (hp2.west);
+\begin{scope}[on background layer]
+  \node[grp=yellow!70!black, fill=yellow!10, fit=(hp1)(hp2), inner ysep=7pt, yshift=4pt] (g0) {};
+\end{scope}
+\node[gt] at (g0.north west) {HUMAN};
+
+% dashboard
+\node[ui, text width=21mm] (cnt) at (3.55,-4.6) {Active-device count};
+\node[ui, text width=21mm] (lst) at (3.55,-5.1) {Last event};
+\node[ui, text width=21mm] (sec) at (3.55,-5.6) {Security filter};
+\node[ui, text width=15mm] (gau) at (6.05,-4.6) {Devices gauge};
+\node[ui, text width=15mm] (lev) at (6.05,-5.1) {Last-event text};
+\node[ui, text width=15mm] (tpl) at (6.05,-5.6) {Alert template};
+\draw[w] (cnt.east) -- (gau.west);
+\draw[w] (lst.east) -- (lev.west);
+\draw[w] (sec.east) -- (tpl.west);
+\begin{scope}[on background layer]
+  \node[grp=violet!70!black, fill=violet!5, fit=(cnt)(sec)(gau)(tpl), inner ysep=7pt, yshift=4pt] (g5) {};
+\end{scope}
+\node[gt] at (g5.north west) {DASHBOARD};
+\end{tikzpicture}
