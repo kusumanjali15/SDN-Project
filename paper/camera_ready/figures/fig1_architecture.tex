@@ -14,8 +14,8 @@
   lbl/.style={font=\scriptsize, inner sep=1pt, fill=white},
 ]
 % ---------------- data plane ----------------
-\node[blk, text width=21mm, fill=black!4] (gen) at (0,0)
-  {\textbf{Traffic generation}\\[1pt] experiment driver\\ or Node-RED\\ dashboard;\\ benign IoT\\ + attacks};
+\node[blk, text width=21mm, fill=black!3, draw=black!50, dashed] (gen) at (0,0)
+  {\textbf{Test harness}\\ (evaluation only)\\[1pt] experiment driver\\ or Node-RED;\\ benign IoT\\ + attacks};
 \node[blk, text width=14mm, minimum height=24mm] (hosts) at (3.05,0) {IoT hosts\\ h1 \dots\ hN\\[2pt] VLAN 1 / 2};
 \node[blk, text width=17mm] (core) at (5.4,0.75) {Core OVS s1\\ (mirror port)};
 \node[blk, text width=17mm] (acc)  at (5.4,-0.75) {Access OVS\\ s2--s5};
@@ -47,7 +47,7 @@
   {\textbf{Event log per run:} alert, ML positive, ML trigger,\\ decision, FlowMod, barrier ack, block verified, release};
 
 % ---------------- edges ----------------
-\draw[data] (gen.east) -- (hosts.west);
+\draw[data, black!50, dashed] (gen.east) -- (hosts.west);
 \draw[data] (hosts.east |- acc) -- (acc.west);
 \draw[data] (acc.north) -- (core.south);
 \draw[data] (core.east) -- node[lbl, above=1pt] {mirror} (ids.west);
