@@ -85,13 +85,13 @@ Fig.~\ref{fig:arch} shows the data, evidence and control paths. Mininet~\cite{la
 
 \subsection{Node-RED Workload Implementation}
 Node-RED~\cite{nodered} is an open-source, flow-based low-code tool in which IoT devices, protocols and services are wired together as nodes in a browser editor. The implemented flow in Fig.~\ref{fig:nodered} groups lighting, television, air-conditioning, kitchen and camera activity. Device events converge at a home aggregator and are dispatched toward the network. Separate controls generate ICMP and TCP SYN traffic, and the dashboard exposes activity counts and attack controls, so benign and adversarial workloads can be scheduled without changing the topology. Node-RED serves interactive tests; for repeatable measurement an experiment driver runs 60\,s sessions in which every host serves HTTP and every non-attacking host polls a random peer in its VLAN every 2--6\,s (HTTP requests and single pings). In attack sessions one random host attacks another after 10--20\,s for 15--30\,s with hping3 (ICMP or SYN floods at 20--2,000 packets/s) or nmap SYN scans (100 or 1,024 ports, or slow T2 scans). Each session records its ground truth (attacker, victim, attack window) and packet captures.
-
 \begin{figure}[t]
 \centering
-\input{figures/fig2_nodered.tex}
-\caption{Node-RED implementation (redrawn from the editor): device groups feed a home aggregator, network dispatcher and dashboard logic; the SYN- and ICMP-flood switches (red) generate attack workloads.}
+\includegraphics[width=\columnwidth]{node-red-flow-home-1-cropped.png}
+\caption{Node-RED implementation (Home-1 tab): device groups feed a home aggregator, network dispatcher and dashboard logic; the SYN- and ICMP-flood switches generate attack workloads for interactive tests.}
 \label{fig:nodered}
 \end{figure}
+
 
 \subsection{Detection-to-Control Interface}
 Suricata EVE alerts and flow records are correlated by endpoints and time. The behavioral module supplies scores to a policy stage, and Ryu translates accepted decisions into scoped OpenFlow rules. A compromised endpoint that does not spoof source addresses is the assumed attacker; the controller, switches and monitoring plane are trusted, and the OpenFlow channel is assumed to run on an isolated management network (a deployment would add mutually authenticated TLS, which the prototype does not implement). Offline model preparation is separated from online inference, and explicit release and switch-state reconciliation complete the response loop.
@@ -175,6 +175,7 @@ Setting & \makecell{Benign flagged\\RF$\rightarrow$gated} & Blocked & \makecell{
 \subsection{Policies Compared and Data-Plane Checks}
 Table~\ref{tab:pol} compares signature-only, ML-only and hybrid policies in live runs. Signatures are fastest on floods but miss slow scans; the classifier catches slow scans but waits for flows to end; the hybrid policy blocked all 30 attacks of its run and all 18 of the validation run, using signatures for most floods and fast scans and the classifier for every slow scan. With new tools, the classifier blocked every connect scan; an nping flood uses one source port, forming one long flow that only signatures caught. Acknowledgement slowed during 2,000 packets/s floods (p95 311\,ms), when classification shared the controller's event loop. After each of 42 blocks in the hybrid and validation runs, flow-table reads found the rule exactly once on every switch with the right cookie, priority and action, and probes showed the blocked path dropped while the attacker's other traffic and third-party traffic to the victim passed; the victim, however, could not reach services on the attacker during the block. Benign goodput was not measured directly; no benign host lost connectivity, and the systems in Table~\ref{tab:related} were not re-implemented, so comparisons with them remain qualitative.
 
+
 \begin{table}[t]
 \caption{Live runs by policy (time from first attack packet)}
 \label{tab:pol}
@@ -195,6 +196,7 @@ False isolation & 0/40 & 0/30 & 0/30 & 0/26\\
 \bottomrule
 \end{tabular}
 \end{table}
+
 
 \subsection{Scalability and Recovery}
 With 8, 32 and 64 hosts (6 attack sessions each), signatures blocked 6/6, 3/6 and 4/6 attacks with median decisions of 0.39--0.51\,s, acknowledgement under 5\,ms, controller CPU of 0.8--8.6\% and no benign host isolated; every miss was an attack between hosts on the same access switch, which bypasses the core mirror. With 5--200 emulated switches, acknowledgement grew linearly by about 0.43\,ms per switch to 87\,ms at 200. The Python flow sensor (about 1,500 packets/s per core) is the bottleneck, not the classifier (about 64,000 flows/s). Deployments with thousands of devices were not tested; they would need a compiled flow exporter or switch telemetry (sFlow/IPFIX), sharded sensors and access-layer mirroring. Lifecycle mechanisms were tested repeatedly against the controller with five emulated switches that keep a flow table and can stay silent or disconnect, checking both the event log and the switch tables (Table~\ref{tab:rec}); every test passed.
@@ -218,6 +220,7 @@ Controller restart & 10/10 & Restored on all switches with remaining lifetime ($
 \bottomrule
 \end{tabular}
 \end{table}
+
 
 \subsection{Interpretation and Limitations}
 Across the 153 enforced sessions with the regular profile or the final rule, no benign host was isolated (exact one-sided 95\% upper bound: 1.9\% per session). How evidence is filtered and aggregated mattered more than flow accuracy: the forest flagged 1.8--3.1\% of benign flows, yet with the gate and per-destination persistence these never reached a block; an earlier per-source form of the rule isolated benign hosts under bursty traffic, which motivated counting evidence per destination. The results are bounded by emulation on one host and small samples. The classifier sees only finished TCP/UDP flows, so ICMP and single-port floods rely on signatures, and an attacker staying below the persistence thresholds evades it. The gate was evaluated by replay and controller tests rather than a dedicated live run, core-only mirroring misses intra-switch traffic, and the recovery tests use emulated switches. Future work will diversify workloads, export long flows periodically, evaluate on InSDN~\cite{elsayed2020insdn}, CICIoT2023~\cite{neto2023ciciot} and ASEADOS-SDN-IoT~\cite{yasarathna2026} with session-disjoint partitions, and move to physical devices to address the deployment challenges highlighted by Sommer and Paxson~\cite{sommer2010}.
